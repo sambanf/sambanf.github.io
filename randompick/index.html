@@ -314,7 +314,7 @@
       var box = $('rp-winner-box');
       var list = $('rp-winners');
       $('rp-winner-label').textContent = t(winners.length > 1 ? 'winner_many' : 'winner_one');
-      list.innerHTML = '';
+      list.replaceChildren();
       winners.forEach(function (w, i) {
         var li = document.createElement('li');
         if (winners.length > 1) {
@@ -332,8 +332,8 @@
 
     function renderHistory() {
       var ul = $('rp-history');
-      ul.innerHTML = '';
-      history.slice().reverse().forEach(function (h) {
+      ul.replaceChildren();
+      history.toReversed().forEach(function (h) {
         var li = document.createElement('li');
         var who = document.createElement('span');
         who.className = 'who';
@@ -395,7 +395,7 @@
       list.classList.add('rolling');
       var ticks = 0;
       var timer = setInterval(function () {
-        list.innerHTML = '';
+        list.replaceChildren();
         var li = document.createElement('li');
         li.textContent = pool[randInt(pool.length)];
         list.appendChild(li);

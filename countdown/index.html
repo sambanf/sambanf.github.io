@@ -406,7 +406,7 @@
     });
 
     secondsInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); onToggle(); }
+      if (e.key === 'Enter') { e.preventDefault(); if (e.isComposing || e.keyCode === 229) return; onToggle(); }
     });
 
     soundEl.addEventListener('change', function () {

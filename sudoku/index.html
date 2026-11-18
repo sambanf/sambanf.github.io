@@ -438,7 +438,7 @@
     var padEl = $('su-pad');
 
     function buildBoard() {
-      boardEl.innerHTML = '';
+      boardEl.replaceChildren();
       for (var i = 0; i < 81; i++) {
         var r = (i / 9) | 0, c = i % 9;
         var cell = document.createElement('button');
@@ -450,7 +450,7 @@
     }
 
     function buildPad() {
-      padEl.innerHTML = '';
+      padEl.replaceChildren();
       for (var d = 1; d <= 9; d++) {
         var btn = document.createElement('button');
         btn.type = 'button';

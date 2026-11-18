@@ -383,7 +383,7 @@
       var fg = parseColor($('ct-fg').value);
       var bg = parseColor($('ct-bg').value);
       var badges = $('ct-badges');
-      badges.innerHTML = '';
+      badges.replaceChildren();
       if (!fg || !bg) {
         $('ct-ratio').textContent = '—';
         if ($('ct-fg').value.trim() || $('ct-bg').value.trim()) err.textContent = t('err_color');

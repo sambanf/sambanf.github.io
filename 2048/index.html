@@ -340,7 +340,7 @@
       $('g-score').textContent = fmt(score);
       $('g-best').textContent = fmt(best);
       var layer = $('g-tiles');
-      layer.innerHTML = '';
+      layer.replaceChildren();
       for (var r = 0; r < 4; r++) {
         for (var c = 0; c < 4; c++) {
           var v = grid[r][c];

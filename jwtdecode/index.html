@@ -294,7 +294,7 @@
       $('jwt-sig').textContent = parts[2] || '(empty)';
 
       var dl = $('jwt-claims');
-      dl.innerHTML = '';
+      dl.replaceChildren();
       if (header && header.alg) claimRow(dl, t('claim_alg'), String(header.alg));
       if (header && header.typ) claimRow(dl, t('claim_typ'), String(header.typ));
       if (payload && typeof payload === 'object') {

@@ -235,7 +235,7 @@
       $('mm-time').textContent = '0:00';
 
       var grid = $('mm-grid');
-      grid.innerHTML = '';
+      grid.replaceChildren();
       deck.forEach(function (face, idx) {
         var btn = document.createElement('button');
         btn.type = 'button';

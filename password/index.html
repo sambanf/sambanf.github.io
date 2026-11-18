@@ -289,7 +289,7 @@
       else { cls = 's-strong'; key = 's_strong'; }
       wrap.className = 'strength ' + cls;
       bar.style.width = Math.min(100, Math.round(bits / 100 * 100)) + '%';
-      label.innerHTML = '';
+      label.replaceChildren();
       var prefix = document.createTextNode(t('strength_prefix') + ' ');
       var b = document.createElement('b');
       b.textContent = t(key);

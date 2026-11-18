@@ -260,7 +260,7 @@
 
       var out = $('df-out'), stats = $('df-stats'), err = $('df-err');
       err.textContent = '';
-      out.innerHTML = '';
+      out.replaceChildren();
 
       var aText = $('df-a').value, bText = $('df-b').value;
       if (aText === '' && bText === '') { out.hidden = true; stats.textContent = ''; return; }
@@ -292,7 +292,7 @@
 
       // Split the template on the {a}/{d} placeholders so the counts can
       // be colored spans: "{a} added · {d} removed · {s} unchanged"
-      stats.innerHTML = '';
+      stats.replaceChildren();
       var segs = t('stats').split(/\{a\}|\{d\}/);
       var addEl = document.createElement('span');
       addEl.className = 'add';

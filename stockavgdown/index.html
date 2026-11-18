@@ -1003,7 +1003,7 @@
     }
 
     function renderPortfolio() {
-      pfList.innerHTML = '';
+      pfList.replaceChildren();
       pfEmpty.hidden = positions.length > 0;
       positions.forEach(function (pos, i) {
         var li = document.createElement('li');

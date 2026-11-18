@@ -496,7 +496,7 @@
     }
 
     function renderRuns(listEl, dates) {
-      listEl.innerHTML = '';
+      listEl.replaceChildren();
       dates.forEach(function (dt) {
         var li = document.createElement('li');
         var when = document.createElement('span');
@@ -543,7 +543,7 @@
 
     function fillSelect(sel, options, keep) {
       var prev = keep ? sel.value : null;
-      sel.innerHTML = '';
+      sel.replaceChildren();
       options.forEach(function (o) {
         var opt = document.createElement('option');
         opt.value = o.value;
@@ -583,7 +583,7 @@
       var checked = {};
       wrap.querySelectorAll('input').forEach(function (c) { checked[c.value] = c.checked; });
       var had = wrap.children.length > 0;
-      wrap.innerHTML = '';
+      wrap.replaceChildren();
       [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
         var lab = document.createElement('label');
         var cb = document.createElement('input');
@@ -724,14 +724,14 @@
       $('out-desc').textContent = r.err ? '' : r.desc;
       $('copy-msg').textContent = '';
       var runsEl = $('out-runs');
-      if (r.err) { runsEl.innerHTML = ''; return; }
+      if (r.err) { runsEl.replaceChildren(); return; }
       var runs = r.runs;
       if (!runs && r.unix) {
         try { runs = nextRuns(parseCron(r.unix), 5); } catch (e) { runs = []; }
       }
       if (runs && runs.length) renderRuns(runsEl, runs);
       else {
-        runsEl.innerHTML = '';
+        runsEl.replaceChildren();
         $('build-err').textContent = t('err_no_runs');
       }
     }
@@ -772,7 +772,7 @@
       var expr = $('ck-in').value.trim();
       var errEl = $('ck-err'), runsEl = $('ck-runs');
       errEl.textContent = '';
-      runsEl.innerHTML = '';
+      runsEl.replaceChildren();
       try { localStorage.setItem(NS + 'check', $('ck-in').value); } catch (e) { /* ignore */ }
       if (!expr) return;
       var runs;

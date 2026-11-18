@@ -414,7 +414,7 @@
 
     function buildBoard() {
       boardEl.style.gridTemplateColumns = 'repeat(' + size + ', 1fr)';
-      boardEl.innerHTML = '';
+      boardEl.replaceChildren();
       for (var r = 0; r < size; r++) {
         for (var c = 0; c < size; c++) {
           var btn = document.createElement('button');
