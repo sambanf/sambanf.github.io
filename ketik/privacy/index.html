@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketik Keyboard — Privacy Policy</title>
+<link rel="icon" href="../assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/ketik/privacy/">
+<script src="../../assets/theme.js"></script>
+<style>
+  :root {
+    --bg: #f2f3f6;
+    --surface: #ffffff;
+    --surface-2: #e8eaf0;
+    --surface-3: #dadde5;
+    --ink: #1a1c22;
+    --ink-dim: #555a66;
+    --ink-faint: #858a96;
+    --line: #d2d6de;
+    --line-strong: #b4b9c4;
+    --accent: #2f6be4;
+    --accent-strong: #1f52bd;
+    --accent-soft: #e2eafc;
+    --ok: #1d4fb0;
+    --ok-soft: #e3ebfb;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12141a; --surface: #1b1e25; --surface-2: #23272f; --surface-3: #2d323b;
+      --ink: #eaecf1; --ink-dim: #a6abb6; --ink-faint: #747a86;
+      --line: #30353f; --line-strong: #424854;
+      --accent: #7fa8ff; --accent-strong: #a3c1ff; --accent-soft: #17213a;
+      --ok: #8fb3ff; --ok-soft: #172238;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12141a; --surface: #1b1e25; --surface-2: #23272f; --surface-3: #2d323b;
+    --ink: #eaecf1; --ink-dim: #a6abb6; --ink-faint: #747a86;
+    --line: #30353f; --line-strong: #424854;
+    --accent: #7fa8ff; --accent-strong: #a3c1ff; --accent-soft: #17213a;
+    --ok: #8fb3ff; --ok-soft: #172238;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 22px 90px; }
+
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 22px; }
+  header.hero .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 10px;
+  }
+  header.hero h1 {
+    font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.015em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  header.hero p { color: var(--ink-dim); margin: 0; max-width: 64ch; font-size: 15px; }
+  header.hero p.dates {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); margin-top: 14px;
+  }
+
+  header.hero .backlink {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
+    text-decoration: none; margin: 0 0 12px;
+  }
+  header.hero .backlink:hover { color: var(--accent-strong); }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--ok-soft); border: 1px solid var(--line);
+    border-left: 3px solid var(--ok);
+    border-radius: 8px; padding: 14px 16px; margin: 0 0 34px;
+  }
+  .callout .mark { color: var(--ok); font-size: 14px; line-height: 1.6; }
+  .callout p { margin: 0; font-size: 14px; color: var(--ink); max-width: 68ch; }
+
+  section { margin-bottom: 34px; }
+  section > h2 {
+    font-size: 13px; font-family: var(--font-mono); font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  section p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 72ch; }
+  section p strong { color: var(--ink); }
+  section ul { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+  section li { font-size: 15px; color: var(--ink-dim); margin-bottom: 8px; }
+  section li strong { color: var(--ink); }
+
+  code {
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--surface-2); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .table-scroll { overflow-x: auto; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--ink-dim); vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-faint); font-weight: 700;
+  }
+  td:first-child { color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+
+  footer.end {
+    margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-faint);
+  }
+  footer.end a { color: var(--accent-strong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <a class="backlink" href="../">&larr; Ketik Keyboard</a>
+    <p class="eyebrow">Privacy Policy</p>
+    <h1>Ketik Keyboard Privacy Policy</h1>
+    <p>Ketik Keyboard is an offline Android keyboard for English and Indonesian. It keeps
+      everything you type, copy and teach it on your own device and sends none of it anywhere.</p>
+    <p class="dates">Effective 30 November 2026 &nbsp;&middot;&nbsp; Last updated 30 November 2026</p>
+  </header>
+
+  <div class="callout">
+    <span class="mark">&#9679;</span>
+    <p><strong>The short version.</strong> Ketik Keyboard collects nothing, transmits nothing and
+      contains no analytics, advertising or tracking. It has no user accounts and no server. The
+      app does not request internet access at all, so what you type, your clipboard and the words
+      it learns cannot leave your device except when you deliberately export them yourself.</p>
+  </div>
+
+  <section>
+    <h2>Who This Policy Covers</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>App</td><td>Ketik Keyboard</td></tr>
+        <tr><td>Package</td><td>id.my.blankpoof.ketik</td></tr>
+        <tr><td>Developer</td><td>Samba Nugraha</td></tr>
+      </table>
+    </div>
+    <p>This policy covers the Ketik Keyboard Android application distributed through Google
+      Play. It does not cover any other app or service.</p>
+  </section>
+
+  <section>
+    <h2>What We Collect</h2>
+    <p><strong>Nothing.</strong> Ketik Keyboard has no servers, no accounts and no sign-in. We
+      &mdash; the developer &mdash; receive no keystrokes, no text, no personal information, no
+      usage statistics, no crash reports and no device identifiers. There is no data for us to
+      sell, share or lose, because none of it ever reaches us.</p>
+    <p>The app does not declare the Android <code>INTERNET</code> permission. Android enforces this
+      at the operating-system level: an app without that permission cannot open a network
+      connection, so there is no route by which your data could be transmitted, whether
+      intentionally or by accident.</p>
+  </section>
+
+  <section>
+    <h2>What Stays on Your Device</h2>
+    <p>To work as a keyboard, Ketik keeps the following in the app's own private storage, which
+      other apps cannot read:</p>
+    <ul>
+      <li><strong>Learned words</strong> &mdash; words you type that aren't in the built-in
+        dictionary, and which word you usually type next, so suggestions improve over time</li>
+      <li><strong>Clipboard history</strong> &mdash; text and images you copy and, only if you turn
+        the option on, your screenshots</li>
+      <li><strong>Recently used emoji</strong></li>
+      <li><strong>Your settings</strong> &mdash; theme, sizes, layout options and any key font you import</li>
+      <li><strong>A problem report</strong> &mdash; the last few app errors and the app version,
+        so you can copy them from Settings if you want help. It never contains anything you typed.</li>
+    </ul>
+    <p>Ketik does not learn anything typed into password fields, or in apps that ask keyboards
+      not to learn (for example incognito browser tabs). Clips that an app marks as sensitive,
+      such as passwords copied from a password manager, are never saved to the clipboard history.</p>
+    <p>None of this is analysed, indexed or uploaded. Uninstalling the app removes it.</p>
+  </section>
+
+  <section>
+    <h2>Permissions and Why They Exist</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Permission</th><th>What it is used for</th></tr>
+        <tr>
+          <td>Input method</td>
+          <td>Lets Android use Ketik as your keyboard once you turn it on in Settings. Android shows
+            a standard warning that any keyboard "may be able to collect all the text you type";
+            Ketik has no internet access, so it cannot send that text anywhere.</td>
+        </tr>
+        <tr>
+          <td>Vibration</td>
+          <td>For the optional vibration when you press a key.</td>
+        </tr>
+        <tr>
+          <td>Photos and images</td>
+          <td>Requested only if you turn on "Add screenshots to clipboard", so new screenshots can
+            appear in the clipboard history. Ketik doesn't browse or copy your other photos.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>When Data Leaves Your Device</h2>
+    <p>Only when you choose to move it, and only to a destination you pick:</p>
+    <ul>
+      <li><strong>Pasting.</strong> When you paste a clipboard item, the text or image is handed to
+        the app you are typing in, exactly as with any other keyboard.</li>
+      <li><strong>Backup &amp; Restore.</strong> Exporting a backup writes a
+        <code>ketik-backup.zip</code> file with your settings, learned words, clipboard and emoji
+        history to the location you choose. If you save it to a cloud folder, that provider's terms
+        apply to the file from that point on.</li>
+      <li><strong>Problem reports.</strong> If you copy the problem report from Settings and send it
+        to someone, it goes wherever you send it. It contains only error details and the app version.</li>
+    </ul>
+    <p>Android's automatic cloud backup is switched off for Ketik, so your data is not copied to
+      your Google account on its own.</p>
+  </section>
+
+  <section>
+    <h2>Third Parties</h2>
+    <p>Ketik Keyboard contains no advertising networks, no analytics providers, no crash-reporting
+      services and no third-party libraries. It is built only on the Android framework. The bundled
+      Inter and Nunito Sans fonts are used under the SIL Open Font License and contain no code.</p>
+    <p>Google Play handles distribution, and Google collects its own installation and device
+      statistics as part of running the store. That is covered by Google's privacy policy, not by
+      this one, and we see only anonymous aggregate figures in the Play Console.</p>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>Ketik Keyboard is a general-purpose keyboard and is not directed at children. It collects
+      no information from anyone, of any age.</p>
+  </section>
+
+  <section>
+    <h2>Your Data and Your Rights</h2>
+    <p>Because your data never leaves your device, you already hold the only copy. There is no
+      account to close and no server-side record to request, correct or erase.</p>
+    <ul>
+      <li><strong>To export it:</strong> use Backup &amp; Restore in Settings &rarr; Privacy &amp; data.</li>
+      <li><strong>To forget a single word:</strong> long-press it in the suggestion strip.</li>
+      <li><strong>To delete it:</strong> clear learned words, the clipboard or the problem report in
+        the app's settings, or uninstall the app or clear its storage from Android's app settings.
+        Backup files you created yourself are yours to delete separately.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Changes to This Policy</h2>
+    <p>If a future version of Ketik Keyboard adds a feature that sends data anywhere, this policy
+      will be updated to describe exactly what is sent and why, and the change will be published
+      here before that version is released. The date at the top of this page shows when it was
+      last revised.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy, or about how Ketik Keyboard handles your data, can be sent
+      through the developer contact on the app's
+      <a href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik">Google Play listing</a>.</p>
+  </section>
+
+  <footer class="end">
+    <a href="../">Ketik Keyboard</a> &nbsp;&middot;&nbsp; Privacy Policy &nbsp;&middot;&nbsp; 30 November 2026
+  </footer>
+</div>
+</body>
+</html>

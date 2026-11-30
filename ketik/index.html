@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketik Keyboard — Private Offline Keyboard for English &amp; Indonesian</title>
+<meta name="description" content="Ketik Keyboard is an offline Android keyboard for English and Indonesian. No internet permission, no trackers. Word suggestions, swipe typing, clipboard history, emoji and one-handed mode.">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/ketik/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ketik Keyboard — Private Offline Keyboard for English &amp; Indonesian">
+<meta property="og:description" content="A fast keyboard for English and Indonesian that can't send what you type anywhere: it has no internet permission.">
+<meta property="og:url" content="https://sambanf.github.io/ketik/">
+<meta property="og:image" content="https://sambanf.github.io/ketik/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/theme.js"></script>
+<script src="../assets/motion.js"></script>
+<style>
+  :root {
+    --bg: #f2f4f8;
+    --surface: #ffffff;
+    --surface-2: #e8ecf4;
+    --surface-3: #d9dfeb;
+    --ink: #161b26;
+    --ink-dim: #4e5668;
+    --ink-faint: #7e8698;
+    --line: #d3d9e5;
+    --line-strong: #b2bbcc;
+    --accent: #2f6be4;
+    --accent-strong: #1f52bd;
+    --accent-soft: #e2eafc;
+    --brand-deep: #2f6be4;
+    --brand-mid: #4f8af0;
+    --brand-glow: #9cc2ff;
+    --hero-ink: #ffffff;
+    --hero-ink-dim: #d7e4ff;
+    /* keyboard mock */
+    --kb-bg: #e9ebf0;
+    --kb-key: #ffffff;
+    --kb-key-2: #d4d8e0;
+    --kb-ink: #1c1f26;
+    --kb-hint: #8a909c;
+    --kb-shadow: rgba(0,0,0,.14);
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10131a; --surface: #181c25; --surface-2: #20252f; --surface-3: #2a303c;
+      --ink: #e8ebf2; --ink-dim: #a3abbb; --ink-faint: #737b8c;
+      --line: #2c323e; --line-strong: #3e4553;
+      --accent: #7fa8ff; --accent-strong: #a3c1ff; --accent-soft: #17213a;
+      --kb-bg: #1b1d22; --kb-key: #33363d; --kb-key-2: #26282e;
+      --kb-ink: #eceef2; --kb-hint: #8d929c; --kb-shadow: rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10131a; --surface: #181c25; --surface-2: #20252f; --surface-3: #2a303c;
+    --ink: #e8ebf2; --ink-dim: #a3abbb; --ink-faint: #737b8c;
+    --line: #2c323e; --line-strong: #3e4553;
+    --accent: #7fa8ff; --accent-strong: #a3c1ff; --accent-soft: #17213a;
+    --kb-bg: #1b1d22; --kb-key: #33363d; --kb-key-2: #26282e;
+    --kb-ink: #eceef2; --kb-hint: #8d929c; --kb-shadow: rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--accent-strong); }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--hero-ink);
+  }
+  .topbar .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .lang-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12);
+  }
+  .lang-toggle button {
+    display: inline-flex; align-items: center; gap: .4rem;
+    border: 0; background: transparent; color: var(--hero-ink-dim);
+    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
+    padding: .3rem .7rem; border-radius: 999px; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .lang-toggle button:hover { color: #fff; }
+  .lang-toggle button[aria-pressed="true"] { background: #fff; color: var(--brand-deep); }
+  .lang-toggle .flag {
+    display: block; width: 20px; height: 10px; border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.15rem; height: 2.15rem; padding: 0;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12); color: var(--hero-ink-dim); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+  .theme-toggle svg { display: block; }
+  .theme-toggle .icon-sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, var(--brand-mid) 0%, var(--brand-deep) 55%, #1b3f96 100%);
+    color: var(--hero-ink);
+  }
+  .hero::after {
+    content: ""; position: absolute; pointer-events: none;
+    width: 520px; height: 520px; top: -240px; right: -140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(156,194,255,.42), transparent 68%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 128px 1fr; gap: 26px;
+    align-items: start; padding: 34px 0 46px;
+  }
+  .hero-icon {
+    width: 128px; height: 128px; border-radius: 28px; display: block;
+    box-shadow: 0 14px 34px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6.2vw, 52px); font-weight: 800; letter-spacing: -0.025em;
+    margin: 2px 0 8px; line-height: 1.05;
+  }
+  .hero .tagline {
+    font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; color: #fff;
+    margin: 0 0 12px; max-width: 34ch; text-wrap: balance;
+  }
+  .hero .lede { font-size: 15.5px; color: var(--hero-ink-dim); margin: 0 0 22px; max-width: 58ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: #eef3ff;
+    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.24);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chips li::before { content: "\2713"; color: var(--brand-glow); font-weight: 700; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-play {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: #fff; color: #121a2c; text-decoration: none;
+    border-radius: 12px; padding: 11px 20px 11px 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-play:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.28); }
+  .btn-play svg { width: 26px; height: 26px; display: block; flex: 0 0 auto; }
+  .btn-play .label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+  .btn-play .label .sm {
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+    font-weight: 700; color: #4f586b;
+  }
+  .btn-play .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: #eef3ff; text-decoration: none; font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.34); border-radius: 12px; padding: 12px 18px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
+    .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-play, .btn-ghost { justify-content: center; }
+  }
+
+  /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
+  @keyframes hero-rise { from { opacity: 0; translate: 0 22px; } }
+  @keyframes hero-pop { from { opacity: 0; scale: .88; } }
+  html.motion .hero-icon { animation: hero-pop .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > * { animation: hero-rise .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > :nth-child(1) { animation-delay: .06s; }
+  html.motion .hero-inner > div > :nth-child(2) { animation-delay: .14s; }
+  html.motion .hero-inner > div > :nth-child(3) { animation-delay: .22s; }
+  html.motion .hero-inner > div > :nth-child(4) { animation-delay: .3s; }
+  html.motion .hero-inner > div > :nth-child(5) { animation-delay: .38s; }
+  html.motion .hero-inner > div > :nth-child(6) { animation-delay: .46s; }
+
+  /* ---------- Sections ---------- */
+
+  main { padding-bottom: 20px; }
+  section { padding: 46px 0 0; }
+  section > h2 {
+    font-size: clamp(21px, 3.2vw, 27px); font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  section > .sub { font-size: 15.5px; color: var(--ink-dim); margin: 0 0 24px; max-width: 66ch; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 9px; font-weight: 700;
+  }
+
+  .promise {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  .promise p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 70ch; }
+  .promise p:last-child { margin-bottom: 0; }
+  .promise .kicker { color: var(--ink); font-weight: 600; font-size: 15.5px; }
+
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .why-grid div {
+    background: var(--surface-2); border-radius: 10px; padding: 16px 18px;
+    font-size: 14px; color: var(--ink-dim);
+  }
+  .why-grid strong { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+  .why-grid span { display: block; }
+
+  /* ---------- Keyboard mock ---------- */
+
+  .layout-split {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 28px; align-items: center;
+  }
+  @media (max-width: 760px) { .layout-split { grid-template-columns: 1fr; } }
+
+  .kb {
+    background: var(--kb-bg); border-radius: 18px; padding: 8px 6px 10px;
+    border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(20,30,60,.12);
+    font-family: Inter, var(--font-sans); color: var(--kb-ink);
+    user-select: none; -webkit-user-select: none;
+  }
+  .kb-strip {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
+    padding: 4px 6px 9px; font-size: 14.5px; text-align: center; color: var(--kb-ink);
+  }
+  .kb-strip span + span { border-left: 1px solid var(--line-strong); }
+  .kb-strip .on { font-weight: 700; color: var(--accent); }
+  .kb-row { display: flex; gap: 5px; justify-content: center; margin-bottom: 7px; padding: 0 2px; }
+  .kb-row:last-child { margin-bottom: 0; }
+  .kb-row.mid { padding: 0 5%; }
+  .k {
+    position: relative; flex: 1 1 0; min-width: 0;
+    height: clamp(38px, 6.4vw, 46px); border-radius: 8px;
+    background: var(--kb-key); box-shadow: 0 1px 0 var(--kb-shadow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(15px, 2.4vw, 19px); line-height: 1;
+  }
+  .k sup {
+    position: absolute; top: 3px; right: 5px;
+    font-size: 9.5px; color: var(--kb-hint); font-weight: 500;
+  }
+  .k.fn { background: var(--kb-key-2); font-size: clamp(12px, 1.9vw, 14px); font-weight: 600; }
+  .k.w15 { flex-grow: 1.5; }
+  .k.space { flex-grow: 4.6; }
+  .k.enter { background: var(--accent); color: #fff; }
+  .k svg { width: 20px; height: 20px; display: block; }
+  .k.pop::after {
+    content: attr(data-pop); position: absolute; left: 50%; bottom: calc(100% + 6px);
+    translate: -50% 0; padding: 7px 10px; border-radius: 9px; white-space: nowrap;
+    background: var(--kb-key); color: var(--kb-ink); font-size: 15px; letter-spacing: .3em;
+    box-shadow: 0 6px 18px rgba(0,0,0,.22); border: 1px solid var(--line);
+  }
+  html.motion .k.pop::after { animation: kb-pop 4.5s ease-in-out infinite; }
+  @keyframes kb-pop {
+    0%, 22% { opacity: 0; translate: -50% 6px; }
+    30%, 78% { opacity: 1; translate: -50% 0; }
+    86%, 100% { opacity: 0; translate: -50% 6px; }
+  }
+
+  .kb-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .kb-notes li { font-size: 14.5px; color: var(--ink-dim); padding-left: 26px; position: relative; }
+  .kb-notes li::before {
+    content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px;
+    border-radius: 4px; background: var(--accent);
+  }
+  .kb-notes strong { display: block; color: var(--ink); font-size: 15px; }
+
+  /* ---------- Cards, steps, table, FAQ ---------- */
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 12px;
+  }
+  .card .ico svg { width: 20px; height: 20px; display: block; }
+  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .card p { font-size: 14.5px; color: var(--ink-dim); margin: 0; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 48px;
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; }
+  td {
+    text-align: left; padding: 12px; border-bottom: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink-dim); vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .faq { display: grid; gap: 10px; }
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px;
+  }
+  details[open] { border-color: var(--line-strong); }
+  summary {
+    cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 600;
+    color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "+"; flex: 0 0 auto; font-family: var(--font-mono); font-size: 17px;
+    font-weight: 700; color: var(--accent-strong); width: 16px;
+  }
+  details[open] summary::before { content: "\2212"; }
+  details p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 16px; max-width: 68ch; }
+
+  .closing {
+    margin-top: 52px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 30px 26px; text-align: center;
+  }
+  .closing h2 { font-size: clamp(20px, 3vw, 25px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .closing p { font-size: 15px; color: var(--ink-dim); margin: 0 auto 20px; max-width: 52ch; }
+  .closing .btn-play { background: var(--brand-deep); color: #fff; box-shadow: none; }
+  .closing .btn-play .label .sm { color: rgba(255,255,255,.8); }
+  .closing .btn-play:hover { background: #1f52bd; }
+  .closing .cta-row { justify-content: center; }
+  .closing .btn-ghost { color: var(--accent-strong); border-color: var(--line-strong); }
+  .closing .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  footer.end {
+    margin-top: 46px; border-top: 1px solid var(--line);
+    padding: 22px 0 60px; font-size: 13.5px; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  footer.end a { color: var(--accent-strong); }
+  footer.end .spacer { flex: 1 1 auto; }
+</style>
+</head>
+<body data-scroll-progress>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="brand">
+        <img src="assets/icon-192.png" alt="" width="26" height="26">
+        Ketik Keyboard
+      </span>
+      <span class="spacer"></span>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>EN
+        </button>
+        <button type="button" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="15" fill="#E70011"/><rect y="15" width="60" height="15" fill="#F7F7F7"/></svg>ID
+        </button>
+      </div>
+      <button type="button" class="theme-toggle" aria-label="Dark mode / Mode gelap" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="assets/icon-512.png" width="128" height="128"
+           alt="Ketik Keyboard app icon" data-i18n-attr="alt:iconAlt">
+      <div>
+        <h1>Ketik Keyboard</h1>
+        <p class="tagline" data-i18n="tagline">A fast keyboard for English and Indonesian. What you type stays on your phone.</p>
+        <p class="lede" data-i18n="lede">Number hints on the top row, symbols on long-press and a tool strip above the keys: the layout Galaxy users already know, without the cloud.</p>
+        <ul class="chips">
+          <li data-i18n="chip1">No internet permission</li>
+          <li data-i18n="chip2">No trackers</li>
+          <li data-i18n="chip3">English + Indonesian</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn-play" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik">
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+              <path fill="#2196F3" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+              <path fill="#4CAF50" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+              <path fill="#FFC107" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+              <path fill="#F44336" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+            </svg>
+            <span class="label">
+              <span class="sm" data-i18n="playSm">Get it on</span>
+              <span class="lg">Google Play</span>
+            </span>
+          </a>
+          <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="private">
+      <p class="eyebrow" data-reveal data-i18n="ebPrivate">Private by design</p>
+      <h2 data-reveal data-i18n="h2Private">A keyboard sees everything. This one can't share it.</h2>
+      <p class="sub" data-reveal data-i18n="subPrivate">Passwords, messages, card numbers: everything you type passes through your keyboard. So Ketik is built to keep it all on the phone.</p>
+
+      <div class="promise" data-reveal="load">
+        <p class="kicker" data-i18n="promise1">Ketik does not declare Android's INTERNET permission.</p>
+        <p data-i18n="promise2">No need to take it on trust: Android blocks network access for any app without that permission. Your words, clipboard and learned suggestions can't be sent anywhere.</p>
+      </div>
+
+      <div class="why-grid">
+        <div data-reveal="load"><strong data-i18n="why1t">Nothing learned in passwords</strong><span data-i18n="why1b">Password fields and apps that ask for no learning are never remembered.</span></div>
+        <div data-reveal="load"><strong data-i18n="why2t">Sensitive clips skipped</strong><span data-i18n="why2b">Anything an app marks as sensitive never enters the clipboard history.</span></div>
+        <div data-reveal="load"><strong data-i18n="why3t">No dependencies</strong><span data-i18n="why3b">Only the Android framework. No ad, analytics or crash-reporting SDKs.</span></div>
+      </div>
+    </section>
+
+    <section id="layout">
+      <p class="eyebrow" data-reveal data-i18n="ebLayout">Feels familiar</p>
+      <h2 data-reveal data-i18n="h2Layout">The layout your thumbs already know</h2>
+      <p class="sub" data-reveal data-i18n="subLayout">Switching from a Galaxy phone? The keys are where you expect them.</p>
+
+      <div class="layout-split">
+        <div class="kb" data-reveal="zoom" aria-hidden="true">
+          <div class="kb-strip"><span>Halo</span><span class="on">Hai</span><span>Hello</span></div>
+          <div class="kb-row">
+            <span class="k">q<sup>1</sup></span><span class="k">w<sup>2</sup></span><span class="k">e<sup>3</sup></span><span class="k">r<sup>4</sup></span><span class="k">t<sup>5</sup></span><span class="k">y<sup>6</sup></span><span class="k">u<sup>7</sup></span><span class="k">i<sup>8</sup></span><span class="k">o<sup>9</sup></span><span class="k">p<sup>0</sup></span>
+          </div>
+          <div class="kb-row mid">
+            <span class="k pop" data-pop="á à â ä">a<sup>@</sup></span><span class="k">s<sup>#</sup></span><span class="k">d<sup>$</sup></span><span class="k">f<sup>_</sup></span><span class="k">g<sup>&amp;</sup></span><span class="k">h<sup>-</sup></span><span class="k">j<sup>+</sup></span><span class="k">k<sup>(</sup></span><span class="k">l<sup>)</sup></span>
+          </div>
+          <div class="kb-row">
+            <span class="k fn w15"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4 4 12h4v7h8v-7h4z"/></svg></span>
+            <span class="k">z<sup>*</sup></span><span class="k">x<sup>"</sup></span><span class="k">c<sup>'</sup></span><span class="k">v<sup>:</sup></span><span class="k">b<sup>;</sup></span><span class="k">n<sup>!</sup></span><span class="k">m<sup>?</sup></span>
+            <span class="k fn w15"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6m0-6-6 6"/></svg></span>
+          </div>
+          <div class="kb-row">
+            <span class="k fn w15">!#1</span><span class="k">,</span><span class="k space">English · Indonesia</span><span class="k">.</span>
+            <span class="k fn w15 enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="m9 10-4 4 4 4"/></svg></span>
+          </div>
+        </div>
+
+        <ul class="kb-notes">
+          <li data-reveal><strong data-i18n="n1t">Numbers and symbols on long-press</strong><span data-i18n="n1b">Hold a letter for its hint, or for accents like á, é and ñ.</span></li>
+          <li data-reveal><strong data-i18n="n2t">Familiar bottom row</strong><span data-i18n="n2b">!#1, comma, space, full stop and enter, right where they belong.</span></li>
+          <li data-reveal><strong data-i18n="n3t">Suggestions in both languages</strong><span data-i18n="n3b">About 80,000 English and Indonesian words, together. No switching needed.</span></li>
+          <li data-reveal><strong data-i18n="n4t">Smart fields</strong><span data-i18n="n4b">Number pad for numbers, phone pad for phone numbers, @ and .com for email.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features">
+      <p class="eyebrow" data-reveal data-i18n="ebFeatures">What it does</p>
+      <h2 data-reveal data-i18n="h2Features">Everything you expect, and a few extras</h2>
+      <p class="sub" data-reveal data-i18n="subFeatures">No premium tier, no features held back.</p>
+
+      <div class="features">
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          <h3 data-i18n="f1t">Auto-correct that backs off</h3>
+          <p data-i18n="f1b">Fixes typos when you press space. Press backspace right after and it undoes the change and learns your word.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5V12h4v-1.5A4 4 0 0 0 12 3z"/><path d="M10 15h4M10.5 18h3"/></svg></span>
+          <h3 data-i18n="f2t">Learns how you write</h3>
+          <p data-i18n="f2b">Remembers your words and what you usually type next, only on the phone. Long-press a suggestion to forget it.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 5 2 8-3s5-8 10-6"/><circle cx="3" cy="17" r="1.4"/><circle cx="21" cy="8" r="1.4"/></svg></span>
+          <h3 data-i18n="f3t">Swipe typing and gestures</h3>
+          <p data-i18n="f3b">Slide across letters to type. Hold the spacebar to move the cursor; hold backspace to delete whole words.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <h3 data-i18n="f4t">Clipboard history</h3>
+          <p data-i18n="f4b">Text, copied images and (optionally) screenshots. Pin what you need; nothing expires on a timer.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>
+          <h3 data-i18n="f5t">Emoji panel</h3>
+          <p data-i18n="f5b">Categories and recents, one long-press on the comma away.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6M12 4v16"/></svg></span>
+          <h3 data-i18n="f6t">Text-editing panel</h3>
+          <p data-i18n="f6b">Arrow keys, select mode, select all, copy, cut, paste, home/end, undo and redo.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+          <h3 data-i18n="f7t">Make it fit your hand</h3>
+          <p data-i18n="f7b">One-handed mode, adjustable keyboard and key height, text size, light or dark theme, your own key font.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></span>
+          <h3 data-i18n="f8t">Backup and restore</h3>
+          <p data-i18n="f8b">Save settings, learned words, clipboard and emoji history to one file, and bring it to a new phone.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <p class="eyebrow" data-reveal data-i18n="ebStart">Getting started</p>
+      <h2 data-reveal data-i18n="h2Start">Typing in under a minute</h2>
+      <ol class="steps">
+        <li data-reveal><strong data-i18n="s1t">Install and open</strong><span data-i18n="s1b">Get Ketik Keyboard on Google Play and open it from the app drawer.</span></li>
+        <li data-reveal><strong data-i18n="s2t">Turn on Ketik Keyboard</strong><span data-i18n="s2b">Android shows its standard warning that a keyboard "may collect the text you type". Every keyboard gets it; Ketik has no internet access to send anything.</span></li>
+        <li data-reveal><strong data-i18n="s3t">Choose Ketik as your keyboard</strong><span data-i18n="s3b">One tap in the setup screen.</span></li>
+        <li data-reveal><strong data-i18n="s4t">Try it out</strong><span data-i18n="s4b">Type in the test box on the same screen, then tune the size, theme and font to taste.</span></li>
+      </ol>
+    </section>
+
+    <section id="specs">
+      <p class="eyebrow" data-reveal data-i18n="ebSpecs">At a glance</p>
+      <h2 data-reveal data-i18n="h2Specs">The details</h2>
+      <div class="table-scroll" data-reveal>
+        <table>
+          <tbody>
+            <tr><td data-i18n="sp1k">Platform</td><td data-i18n="sp1v">Android 10 or newer, via Google Play</td></tr>
+            <tr><td data-i18n="sp2k">Package</td><td>id.my.blankpoof.ketik</td></tr>
+            <tr><td data-i18n="sp3k">Languages</td><td data-i18n="sp3v">English and Indonesian, in one layout</td></tr>
+            <tr><td data-i18n="sp4k">Internet</td><td data-i18n="sp4v">No INTERNET permission, so it can't connect</td></tr>
+            <tr><td data-i18n="sp5k">Permissions</td><td data-i18n="sp5v">Vibration. Photos only if you turn on "Add screenshots to clipboard"</td></tr>
+            <tr><td data-i18n="sp6k">Your data</td><td data-i18n="sp6v">In the app's private storage, which other apps can't read</td></tr>
+            <tr><td data-i18n="sp7k">Ads and analytics</td><td data-i18n="sp7v">None, and no crash reporting</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <p class="eyebrow" data-reveal data-i18n="ebFaq">Questions</p>
+      <h2 data-reveal data-i18n="h2Faq">Frequently asked</h2>
+      <div class="faq">
+        <details data-reveal>
+          <summary data-i18n="q1">Why does Android warn that the keyboard can collect what I type?</summary>
+          <p data-i18n="a1">Android shows that warning for every keyboard you turn on. Ketik has no INTERNET permission, so even though it sees your typing, it has no way to send it anywhere.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q2">Does it work without a connection?</summary>
+          <p data-i18n="a2">Yes, always. The dictionaries, suggestions and everything else are built into the app, so it works the same in airplane mode.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q3">Do I have to switch between English and Indonesian?</summary>
+          <p data-i18n="a3">No. Suggestions and auto-correct cover both languages at once, so you can mix them in the same sentence.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q4">What happens to my clipboard history?</summary>
+          <p data-i18n="a4">It stays on the phone. Items don't expire on a timer; only the oldest unpinned ones drop off once you reach the limit. "Clear" keeps pinned items, and sensitive clips are never saved.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q5">How do I move to a new phone?</summary>
+          <p data-i18n="a5">Use Backup &amp; Restore in Settings &rarr; Privacy &amp; data to save one file, then import it on the new phone. Android's automatic backup is switched off for Ketik, so nothing is copied to the cloud on its own.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q6">How do I delete everything it learned?</summary>
+          <p data-i18n="a6">Clear learned words and the clipboard from the app's settings, or uninstall the app; either way it's gone for good.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="closing" data-reveal="zoom">
+      <h2 data-i18n="closeH">What you type is nobody else's business</h2>
+      <p data-i18n="closeP">Ketik keeps it on your phone. Fast, familiar, and offline by design.</p>
+      <div class="cta-row">
+        <a class="btn-play" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik">
+          <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+            <path fill="#fff" opacity=".95" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+            <path fill="#fff" opacity=".66" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+          </svg>
+          <span class="label">
+            <span class="sm" data-i18n="playSm">Get it on</span>
+            <span class="lg">Google Play</span>
+          </span>
+        </a>
+        <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+      </div>
+    </div>
+
+    <footer class="end">
+      <span>Ketik Keyboard</span>
+      <a href="privacy/" data-i18n="fPrivacy">Privacy policy</a>
+      <span class="spacer"></span>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+    </footer>
+
+  </div>
+</main>
+
+<script src="../assets/lang.js"></script>
+<script>
+var I18N = {
+  en: {
+    _title: 'Ketik Keyboard — Private Offline Keyboard for English & Indonesian',
+    _meta: 'Ketik Keyboard is an offline Android keyboard for English and Indonesian. No internet permission, no trackers. Word suggestions, swipe typing, clipboard history, emoji and one-handed mode.',
+    iconAlt: 'Ketik Keyboard app icon',
+    tagline: 'A fast keyboard for English and Indonesian. What you type stays on your phone.',
+    lede: 'Number hints on the top row, symbols on long-press and a tool strip above the keys: the layout Galaxy users already know, without the cloud.',
+    chip1: 'No internet permission',
+    chip2: 'No trackers',
+    chip3: 'English + Indonesian',
+    playSm: 'Get it on',
+    privacyCta: 'Read the privacy policy',
+
+    ebPrivate: 'Private by design',
+    h2Private: 'A keyboard sees everything. This one can\'t share it.',
+    subPrivate: 'Passwords, messages, card numbers: everything you type passes through your keyboard. So Ketik is built to keep it all on the phone.',
+    promise1: 'Ketik does not declare Android\'s INTERNET permission.',
+    promise2: 'No need to take it on trust: Android blocks network access for any app without that permission. Your words, clipboard and learned suggestions can\'t be sent anywhere.',
+    why1t: 'Nothing learned in passwords',
+    why1b: 'Password fields and apps that ask for no learning are never remembered.',
+    why2t: 'Sensitive clips skipped',
+    why2b: 'Anything an app marks as sensitive never enters the clipboard history.',
+    why3t: 'No dependencies',
+    why3b: 'Only the Android framework. No ad, analytics or crash-reporting SDKs.',
+
+    ebLayout: 'Feels familiar',
+    h2Layout: 'The layout your thumbs already know',
+    subLayout: 'Switching from a Galaxy phone? The keys are where you expect them.',
+    n1t: 'Numbers and symbols on long-press',
+    n1b: 'Hold a letter for its hint, or for accents like á, é and ñ.',
+    n2t: 'Familiar bottom row',
+    n2b: '!#1, comma, space, full stop and enter, right where they belong.',
+    n3t: 'Suggestions in both languages',
+    n3b: 'About 80,000 English and Indonesian words, together. No switching needed.',
+    n4t: 'Smart fields',
+    n4b: 'Number pad for numbers, phone pad for phone numbers, @ and .com for email.',
+
+    ebFeatures: 'What it does',
+    h2Features: 'Everything you expect, and a few extras',
+    subFeatures: 'No premium tier, no features held back.',
+    f1t: 'Auto-correct that backs off',
+    f1b: 'Fixes typos when you press space. Press backspace right after and it undoes the change and learns your word.',
+    f2t: 'Learns how you write',
+    f2b: 'Remembers your words and what you usually type next, only on the phone. Long-press a suggestion to forget it.',
+    f3t: 'Swipe typing and gestures',
+    f3b: 'Slide across letters to type. Hold the spacebar to move the cursor; hold backspace to delete whole words.',
+    f4t: 'Clipboard history',
+    f4b: 'Text, copied images and (optionally) screenshots. Pin what you need; nothing expires on a timer.',
+    f5t: 'Emoji panel',
+    f5b: 'Categories and recents, one long-press on the comma away.',
+    f6t: 'Text-editing panel',
+    f6b: 'Arrow keys, select mode, select all, copy, cut, paste, home/end, undo and redo.',
+    f7t: 'Make it fit your hand',
+    f7b: 'One-handed mode, adjustable keyboard and key height, text size, light or dark theme, your own key font.',
+    f8t: 'Backup and restore',
+    f8b: 'Save settings, learned words, clipboard and emoji history to one file, and bring it to a new phone.',
+
+    ebStart: 'Getting started',
+    h2Start: 'Typing in under a minute',
+    s1t: 'Install and open',
+    s1b: 'Get Ketik Keyboard on Google Play and open it from the app drawer.',
+    s2t: 'Turn on Ketik Keyboard',
+    s2b: 'Android shows its standard warning that a keyboard "may collect the text you type". Every keyboard gets it; Ketik has no internet access to send anything.',
+    s3t: 'Choose Ketik as your keyboard',
+    s3b: 'One tap in the setup screen.',
+    s4t: 'Try it out',
+    s4b: 'Type in the test box on the same screen, then tune the size, theme and font to taste.',
+
+    ebSpecs: 'At a glance',
+    h2Specs: 'The details',
+    sp1k: 'Platform',
+    sp1v: 'Android 10 or newer, via Google Play',
+    sp2k: 'Package',
+    sp3k: 'Languages',
+    sp3v: 'English and Indonesian, in one layout',
+    sp4k: 'Internet',
+    sp4v: 'No INTERNET permission, so it can\'t connect',
+    sp5k: 'Permissions',
+    sp5v: 'Vibration. Photos only if you turn on "Add screenshots to clipboard"',
+    sp6k: 'Your data',
+    sp6v: 'In the app\'s private storage, which other apps can\'t read',
+    sp7k: 'Ads and analytics',
+    sp7v: 'None, and no crash reporting',
+
+    ebFaq: 'Questions',
+    h2Faq: 'Frequently asked',
+    q1: 'Why does Android warn that the keyboard can collect what I type?',
+    a1: 'Android shows that warning for every keyboard you turn on. Ketik has no INTERNET permission, so even though it sees your typing, it has no way to send it anywhere.',
+    q2: 'Does it work without a connection?',
+    a2: 'Yes, always. The dictionaries, suggestions and everything else are built into the app, so it works the same in airplane mode.',
+    q3: 'Do I have to switch between English and Indonesian?',
+    a3: 'No. Suggestions and auto-correct cover both languages at once, so you can mix them in the same sentence.',
+    q4: 'What happens to my clipboard history?',
+    a4: 'It stays on the phone. Items don\'t expire on a timer; only the oldest unpinned ones drop off once you reach the limit. "Clear" keeps pinned items, and sensitive clips are never saved.',
+    q5: 'How do I move to a new phone?',
+    a5: 'Use Backup & Restore in Settings → Privacy & data to save one file, then import it on the new phone. Android\'s automatic backup is switched off for Ketik, so nothing is copied to the cloud on its own.',
+    q6: 'How do I delete everything it learned?',
+    a6: 'Clear learned words and the clipboard from the app\'s settings, or uninstall the app; either way it\'s gone for good.',
+
+    closeH: 'What you type is nobody else\'s business',
+    closeP: 'Ketik keeps it on your phone. Fast, familiar, and offline by design.',
+    fPrivacy: 'Privacy policy',
+    fBy: 'Made by Samba Nugraha'
+  },
+
+  id: {
+    _title: 'Ketik Keyboard — Keyboard Offline yang Privat untuk Bahasa Inggris & Indonesia',
+    _meta: 'Ketik Keyboard adalah keyboard Android offline untuk bahasa Inggris dan Indonesia. Tanpa izin internet, tanpa pelacak. Saran kata, ketik usap, riwayat clipboard, emoji, dan mode satu tangan.',
+    iconAlt: 'Ikon aplikasi Ketik Keyboard',
+    tagline: 'Keyboard cepat untuk bahasa Inggris dan Indonesia. Yang Anda ketik tetap di HP Anda.',
+    lede: 'Petunjuk angka di baris atas, simbol lewat tekan lama, dan bilah alat di atas tombol: tata letak yang sudah akrab bagi pengguna Galaxy, tanpa cloud.',
+    chip1: 'Tanpa izin internet',
+    chip2: 'Tanpa pelacak',
+    chip3: 'Inggris + Indonesia',
+    playSm: 'Dapatkan di',
+    privacyCta: 'Baca kebijakan privasi',
+
+    ebPrivate: 'Privat sejak awal',
+    h2Private: 'Keyboard melihat semuanya. Yang ini tak bisa membagikannya.',
+    subPrivate: 'Kata sandi, pesan, nomor kartu: semua yang Anda ketik melewati keyboard. Karena itu Ketik dibuat untuk menyimpan semuanya di HP.',
+    promise1: 'Ketik tidak mendeklarasikan izin INTERNET Android.',
+    promise2: 'Tak perlu percaya begitu saja: Android memblokir akses jaringan untuk aplikasi tanpa izin itu. Kata-kata, clipboard, dan saran yang dipelajari tidak bisa dikirim ke mana pun.',
+    why1t: 'Tak belajar dari kata sandi',
+    why1b: 'Kolom kata sandi dan aplikasi yang meminta tanpa pembelajaran tidak pernah diingat.',
+    why2t: 'Klip sensitif dilewati',
+    why2b: 'Apa pun yang ditandai sensitif oleh aplikasi tidak pernah masuk riwayat clipboard.',
+    why3t: 'Tanpa dependensi',
+    why3b: 'Hanya framework Android. Tanpa SDK iklan, analitik, atau laporan galat.',
+
+    ebLayout: 'Terasa akrab',
+    h2Layout: 'Tata letak yang sudah dihafal jempol Anda',
+    subLayout: 'Pindah dari HP Galaxy? Tombolnya ada di tempat yang Anda harapkan.',
+    n1t: 'Angka dan simbol lewat tekan lama',
+    n1b: 'Tahan huruf untuk petunjuknya, atau untuk aksen seperti á, é, dan ñ.',
+    n2t: 'Baris bawah yang akrab',
+    n2b: '!#1, koma, spasi, titik, dan enter, tepat di tempatnya.',
+    n3t: 'Saran dalam dua bahasa',
+    n3b: 'Sekitar 80.000 kata bahasa Inggris dan Indonesia sekaligus. Tak perlu ganti bahasa.',
+    n4t: 'Kolom yang pintar',
+    n4b: 'Papan angka untuk angka, papan telepon untuk nomor HP, @ dan .com untuk email.',
+
+    ebFeatures: 'Apa yang bisa dilakukan',
+    h2Features: 'Semua yang Anda harapkan, plus beberapa bonus',
+    subFeatures: 'Tanpa versi premium, tanpa fitur yang ditahan.',
+    f1t: 'Koreksi otomatis yang tahu diri',
+    f1b: 'Memperbaiki salah ketik saat Anda menekan spasi. Tekan backspace sesudahnya untuk membatalkan dan mengajarkan kata Anda.',
+    f2t: 'Belajar dari gaya menulis Anda',
+    f2b: 'Mengingat kata Anda dan kata yang biasa Anda ketik berikutnya, hanya di HP. Tekan lama saran untuk melupakannya.',
+    f3t: 'Ketik usap dan gestur',
+    f3b: 'Usap melintasi huruf untuk mengetik. Tahan spasi untuk menggeser kursor; tahan backspace untuk menghapus per kata.',
+    f4t: 'Riwayat clipboard',
+    f4b: 'Teks, gambar yang disalin, dan (opsional) tangkapan layar. Sematkan yang penting; tidak ada yang kedaluwarsa.',
+    f5t: 'Panel emoji',
+    f5b: 'Kategori dan yang terakhir dipakai, cukup tekan lama tombol koma.',
+    f6t: 'Panel edit teks',
+    f6b: 'Tombol panah, mode pilih, pilih semua, salin, potong, tempel, home/end, urungkan dan ulangi.',
+    f7t: 'Sesuaikan dengan tangan Anda',
+    f7b: 'Mode satu tangan, tinggi keyboard dan tombol, ukuran teks, tema terang atau gelap, font tombol pilihan sendiri.',
+    f8t: 'Cadangkan dan pulihkan',
+    f8b: 'Simpan pengaturan, kata yang dipelajari, clipboard, dan riwayat emoji ke satu file, lalu bawa ke HP baru.',
+
+    ebStart: 'Mulai',
+    h2Start: 'Siap mengetik dalam semenit',
+    s1t: 'Pasang lalu buka',
+    s1b: 'Unduh Ketik Keyboard di Google Play dan buka dari laci aplikasi.',
+    s2t: 'Aktifkan Ketik Keyboard',
+    s2b: 'Android menampilkan peringatan standar bahwa keyboard "dapat mengumpulkan teks yang Anda ketik". Semua keyboard mendapatkannya; Ketik tidak punya akses internet untuk mengirim apa pun.',
+    s3t: 'Pilih Ketik sebagai keyboard',
+    s3b: 'Satu ketukan di layar penyiapan.',
+    s4t: 'Coba langsung',
+    s4b: 'Ketik di kotak uji pada layar yang sama, lalu atur ukuran, tema, dan font sesuai selera.',
+
+    ebSpecs: 'Ringkasan',
+    h2Specs: 'Detailnya',
+    sp1k: 'Platform',
+    sp1v: 'Android 10 atau lebih baru, lewat Google Play',
+    sp2k: 'Paket',
+    sp3k: 'Bahasa',
+    sp3v: 'Inggris dan Indonesia, dalam satu tata letak',
+    sp4k: 'Internet',
+    sp4v: 'Tanpa izin INTERNET, jadi tidak bisa terhubung',
+    sp5k: 'Izin',
+    sp5v: 'Getar. Foto hanya jika Anda mengaktifkan "Tambahkan tangkapan layar ke clipboard"',
+    sp6k: 'Data Anda',
+    sp6v: 'Di penyimpanan privat aplikasi, yang tak bisa dibaca aplikasi lain',
+    sp7k: 'Iklan dan analitik',
+    sp7v: 'Tidak ada, begitu pula laporan galat',
+
+    ebFaq: 'Pertanyaan',
+    h2Faq: 'Sering ditanyakan',
+    q1: 'Kenapa Android memperingatkan bahwa keyboard bisa mengumpulkan ketikan saya?',
+    a1: 'Android menampilkan peringatan itu untuk setiap keyboard yang Anda aktifkan. Ketik tidak punya izin INTERNET, jadi meski melihat ketikan Anda, ia tak punya cara untuk mengirimnya ke mana pun.',
+    q2: 'Apakah bisa dipakai tanpa koneksi?',
+    a2: 'Bisa, selalu. Kamus, saran, dan semua fitur lainnya sudah ada di dalam aplikasi, jadi tetap sama dalam mode pesawat.',
+    q3: 'Apakah saya harus berganti antara bahasa Inggris dan Indonesia?',
+    a3: 'Tidak. Saran dan koreksi otomatis mencakup kedua bahasa sekaligus, jadi Anda bisa mencampurnya dalam satu kalimat.',
+    q4: 'Bagaimana dengan riwayat clipboard saya?',
+    a4: 'Tetap di HP. Item tidak kedaluwarsa berdasarkan waktu; hanya item terlama yang tidak disematkan yang terhapus saat batas tercapai. "Hapus" tetap menyimpan item yang disematkan, dan klip sensitif tidak pernah disimpan.',
+    q5: 'Bagaimana kalau ganti HP?',
+    a5: 'Gunakan Cadangkan & Pulihkan di Pengaturan → Privasi & data untuk menyimpan satu file, lalu impor di HP baru. Backup otomatis Android dimatikan untuk Ketik, jadi tidak ada yang tersalin ke cloud dengan sendirinya.',
+    q6: 'Bagaimana cara menghapus semua yang sudah dipelajari?',
+    a6: 'Hapus kata yang dipelajari dan clipboard dari pengaturan aplikasi, atau copot aplikasinya; keduanya menghapus data secara permanen.',
+
+    closeH: 'Yang Anda ketik bukan urusan orang lain',
+    closeP: 'Ketik menyimpannya di HP Anda. Cepat, akrab, dan offline sejak awal.',
+    fPrivacy: 'Kebijakan privasi',
+    fBy: 'Dibuat oleh Samba Nugraha'
+  }
+};
+SiteLang.init(I18N);
+</script>
+</body>
+</html>

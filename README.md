@@ -26,6 +26,7 @@ Personal site and simple tools, served by [GitHub Pages](https://pages.github.co
 - **`/slidepuzzle/`** — photo slide puzzle with offline download ([slidepuzzle/index.html](slidepuzzle/index.html))
 - **`/stokancil/`** — Stokancil app site: homepage ([stokancil/index.html](stokancil/index.html)) and privacy policy ([stokancil/privacy/index.html](stokancil/privacy/index.html))
 - **`/kaskucing/`** — Kaskucing app site: homepage ([kaskucing/index.html](kaskucing/index.html)) and privacy policy ([kaskucing/privacy/index.html](kaskucing/privacy/index.html))
+- **`/ketik/`** — Ketik Keyboard app site: homepage ([ketik/index.html](ketik/index.html)) and privacy policy ([ketik/privacy/index.html](ketik/privacy/index.html))
 - **`/koaladeck/`** — Koala Deck, a Windows app for an ESP32 volume controller ([koaladeck/index.html](koaladeck/index.html))
 - **`/assets/style.css`** — shared design tokens, base styles and the tool-page header, used by every tool page
 - **`/assets/motion.js`** — shared scroll animations (reveal on scroll, parallax, reading-progress bar); see [Motion](#motion)
