@@ -183,6 +183,7 @@
     font-weight: 700; color: #4f586b;
   }
   .btn-play .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-play[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; box-shadow: none; }
   .btn-ghost {
     display: inline-flex; align-items: center; gap: 7px;
     color: #eef3ff; text-decoration: none; font-size: 14px; font-weight: 600;
@@ -190,12 +191,22 @@
     transition: background .15s ease, border-color .15s ease;
   }
   .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .btn-test {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: #ffd84d; color: #1d1a08; text-decoration: none;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    border-radius: 12px; padding: 14px 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-test:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.28); }
+  .btn-test svg { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
 
   @media (max-width: 640px) {
     .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
     .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
     .cta-row { flex-direction: column; align-items: stretch; }
-    .btn-play, .btn-ghost { justify-content: center; }
+    .btn-play, .btn-ghost, .btn-test { justify-content: center; }
   }
 
   /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
@@ -240,6 +251,40 @@
   }
   .why-grid strong { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
   .why-grid span { display: block; }
+
+  /* ---------- Closed testing ---------- */
+
+  .test-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-top: 3px solid var(--accent); border-radius: 14px; padding: 24px;
+  }
+  .test-steps { list-style: none; counter-reset: t; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .test-steps li {
+    counter-increment: t; position: relative; padding-left: 48px;
+    font-size: 14.5px; color: var(--ink-dim);
+  }
+  .test-steps li::before {
+    content: counter(t); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .test-steps strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+  .test-steps p { margin: 0 0 10px; max-width: 62ch; }
+  .btn-step {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft); color: var(--accent-strong); text-decoration: none;
+    font-size: 14px; font-weight: 700; border: 1px solid transparent;
+    border-radius: 10px; padding: 9px 15px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .btn-step:hover { border-color: var(--accent); }
+  .btn-step svg { width: 16px; height: 16px; display: block; }
+  .test-note {
+    margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 13.5px; color: var(--ink-faint); max-width: 72ch;
+  }
 
   /* ---------- Keyboard mock ---------- */
 
@@ -375,6 +420,7 @@
   }
   footer.end a { color: var(--accent-strong); }
   footer.end .spacer { flex: 1 1 auto; }
+  footer.end .credit { flex: 1 1 100%; margin: 4px 0 0; font-size: 12.5px; max-width: 72ch; }
 </style>
 </head>
 <body data-scroll-progress>
@@ -414,7 +460,11 @@
           <li data-i18n="chip3">English + Indonesian</li>
         </ul>
         <div class="cta-row">
-          <a class="btn-play" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik">
+          <a class="btn-test" href="#test">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+            <span data-i18n="testCta">Become a tester</span>
+          </a>
+          <a class="btn-play" data-play="id.my.blankpoof.ketik" aria-disabled="true">
             <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
               <path fill="#2196F3" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
               <path fill="#4CAF50" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
@@ -422,7 +472,7 @@
               <path fill="#F44336" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
             </svg>
             <span class="label">
-              <span class="sm" data-i18n="playSm">Get it on</span>
+              <span class="sm" data-i18n="playSoon">Coming soon on</span>
               <span class="lg">Google Play</span>
             </span>
           </a>
@@ -435,6 +485,42 @@
 
 <main>
   <div class="wrap">
+
+    <section id="test">
+      <p class="eyebrow" data-reveal data-i18n="ebTest">Early access</p>
+      <h2 data-reveal data-i18n="h2Test">Help test Ketik before it launches</h2>
+      <p class="sub" data-reveal data-i18n="subTest">Ketik is in closed testing on Google Play. Join the testers group to install it now, and tell us what to fix before the public release.</p>
+
+      <div class="test-box" data-reveal="load">
+        <ol class="test-steps">
+          <li>
+            <strong data-i18n="t1t">Join the testers group</strong>
+            <p data-i18n="t1b">Open the Google Group and tap "Join group". Use the Google account you use on your phone's Play Store.</p>
+            <a class="btn-step" href="https://groups.google.com/g/blankpoof-internal-testers" target="_blank" rel="noopener">
+              <span data-i18n="t1btn">Join Google Group</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t2t">Become a tester</strong>
+            <p data-i18n="t2b">Open the testing page with the same account and tap "Become a tester".</p>
+            <a class="btn-step" href="https://play.google.com/apps/testing/id.my.blankpoof.ketik" target="_blank" rel="noopener">
+              <span data-i18n="t2btn">Open testing page</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t3t">Install from Google Play</strong>
+            <p data-i18n="t3b">Install Ketik Keyboard from its Play Store page. Please keep it installed for at least 14 days.</p>
+            <a class="btn-step" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik" target="_blank" rel="noopener">
+              <span data-i18n="t3btn">Open in Google Play</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+        </ol>
+        <p class="test-note" data-i18n="testNote">Page says the app isn't available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.</p>
+      </div>
+    </section>
 
     <section id="private">
       <p class="eyebrow" data-reveal data-i18n="ebPrivate">Private by design</p>
@@ -600,7 +686,7 @@
       <h2 data-i18n="closeH">What you type is nobody else's business</h2>
       <p data-i18n="closeP">Ketik keeps it on your phone. Fast, familiar, and offline by design.</p>
       <div class="cta-row">
-        <a class="btn-play" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.ketik">
+        <a class="btn-play" data-play="id.my.blankpoof.ketik" aria-disabled="true">
           <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
             <path fill="#fff" opacity=".95" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
             <path fill="#fff" opacity=".8" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
@@ -608,7 +694,7 @@
             <path fill="#fff" opacity=".8" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
           </svg>
           <span class="label">
-            <span class="sm" data-i18n="playSm">Get it on</span>
+            <span class="sm" data-i18n="playSoon">Coming soon on</span>
             <span class="lg">Google Play</span>
           </span>
         </a>
@@ -619,8 +705,10 @@
     <footer class="end">
       <span>Ketik Keyboard</span>
       <a href="privacy/" data-i18n="fPrivacy">Privacy policy</a>
+      <a href="https://github.com/frsluthfi/ketik-keyboard" target="_blank" rel="noopener" data-i18n="fGithub">Source on GitHub</a>
       <span class="spacer"></span>
-      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Contributor: Samba Nugraha</a>
+      <p class="credit" data-i18n="fCredit">Ketik Keyboard is open source. The project belongs to frsluthfi; Samba Nugraha contributes to it and hosts this page.</p>
     </footer>
 
   </div>
@@ -639,6 +727,7 @@ var I18N = {
     chip2: 'No trackers',
     chip3: 'English + Indonesian',
     playSm: 'Get it on',
+    playSoon: 'Coming soon on',
     privacyCta: 'Read the privacy policy',
 
     ebPrivate: 'Private by design',
@@ -730,7 +819,23 @@ var I18N = {
     closeH: 'What you type is nobody else\'s business',
     closeP: 'Ketik keeps it on your phone. Fast, familiar, and offline by design.',
     fPrivacy: 'Privacy policy',
-    fBy: 'Made by Samba Nugraha'
+    fGithub: 'Source on GitHub',
+    fBy: 'Contributor: Samba Nugraha',
+    fCredit: 'Ketik Keyboard is open source. The project belongs to frsluthfi; Samba Nugraha contributes to it and hosts this page.',
+    testCta: 'Become a tester',
+    ebTest: 'Early access',
+    h2Test: 'Help test Ketik before it launches',
+    subTest: 'Ketik is in closed testing on Google Play. Join the testers group to install it now, and tell us what to fix before the public release.',
+    t1t: 'Join the testers group',
+    t1b: 'Open the Google Group and tap "Join group". Use the Google account you use on your phone\'s Play Store.',
+    t1btn: 'Join Google Group',
+    t2t: 'Become a tester',
+    t2b: 'Open the testing page with the same account and tap "Become a tester".',
+    t2btn: 'Open testing page',
+    t3t: 'Install from Google Play',
+    t3b: 'Install Ketik Keyboard from its Play Store page. Please keep it installed for at least 14 days.',
+    t3btn: 'Open in Google Play',
+    testNote: 'Page says the app isn\'t available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.'
   },
 
   id: {
@@ -743,6 +848,7 @@ var I18N = {
     chip2: 'Tanpa pelacak',
     chip3: 'Inggris + Indonesia',
     playSm: 'Dapatkan di',
+    playSoon: 'Segera hadir di',
     privacyCta: 'Baca kebijakan privasi',
 
     ebPrivate: 'Privat sejak awal',
@@ -834,10 +940,27 @@ var I18N = {
     closeH: 'Yang Anda ketik bukan urusan orang lain',
     closeP: 'Ketik menyimpannya di HP Anda. Cepat, akrab, dan offline sejak awal.',
     fPrivacy: 'Kebijakan privasi',
-    fBy: 'Dibuat oleh Samba Nugraha'
+    fGithub: 'Kode sumber di GitHub',
+    fBy: 'Kontributor: Samba Nugraha',
+    fCredit: 'Ketik Keyboard adalah proyek open source milik frsluthfi. Samba Nugraha berkontribusi pada proyek ini dan mengelola halaman ini.',
+    testCta: 'Jadi penguji',
+    ebTest: 'Akses awal',
+    h2Test: 'Bantu uji Ketik sebelum rilis',
+    subTest: 'Ketik sedang dalam pengujian tertutup di Google Play. Gabung ke grup penguji untuk memasangnya sekarang, dan beri tahu kami apa yang perlu diperbaiki sebelum rilis publik.',
+    t1t: 'Gabung ke grup penguji',
+    t1b: 'Buka Google Group lalu ketuk "Gabung ke grup". Gunakan akun Google yang sama dengan Play Store di HP Anda.',
+    t1btn: 'Gabung Google Group',
+    t2t: 'Jadi penguji',
+    t2b: 'Buka halaman pengujian dengan akun yang sama lalu ketuk "Jadi penguji".',
+    t2btn: 'Buka halaman pengujian',
+    t3t: 'Pasang dari Google Play',
+    t3b: 'Pasang Ketik Keyboard dari halaman Play Store-nya. Mohon biarkan terpasang minimal 14 hari.',
+    t3btn: 'Buka di Google Play',
+    testNote: 'Halaman bilang aplikasi tidak tersedia? Pastikan Anda bergabung ke grup dengan akun Google yang sama, tunggu beberapa menit, lalu coba lagi. Bergabung ke grup hanya membagikan alamat email Anda ke pemilik grup.'
   }
 };
 SiteLang.init(I18N);
 </script>
+<script src="../assets/play-status.js"></script>
 </body>
 </html>

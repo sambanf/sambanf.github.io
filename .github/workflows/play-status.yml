@@ -1,0 +1,50 @@
+name: Play Store status
+
+# Checks once a day whether each app's public Play Store page exists
+# (HTTP 200 = released, 404 = not public yet) and updates
+# assets/play-status.json, which enables the "Get it on Google Play" buttons.
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Play Store pages
+        run: |
+          set -euo pipefail
+          file=assets/play-status.json
+          tmp=$(mktemp)
+          cp "$file" "$tmp"
+          for pkg in $(jq -r 'keys[]' "$file"); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              "https://play.google.com/store/apps/details?id=${pkg}&hl=en" || echo 000)
+            echo "$pkg -> $code"
+            if [ "$code" = "200" ]; then
+              jq --arg p "$pkg" '.[$p] = true' "$tmp" > "$tmp.new" && mv "$tmp.new" "$tmp"
+            elif [ "$code" = "404" ]; then
+              jq --arg p "$pkg" '.[$p] = false' "$tmp" > "$tmp.new" && mv "$tmp.new" "$tmp"
+            fi
+            # any other code (rate limit, outage): keep the current value
+          done
+          cp "$tmp" "$file"
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet assets/play-status.json; then
+            echo "No change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add assets/play-status.json
+          git commit -m "Update Play Store release status"
+          git push
