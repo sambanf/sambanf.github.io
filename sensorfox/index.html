@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensorFox — Offline Sensor Toolkit &amp; Meters for Android</title>
+<meta name="description" content="SensorFox is a 100% offline Android sensor toolkit and meter suite. Speedometer, bubble level, compass &amp; EMF metal detector, sound meter, lux meter, barometer and sensor inspector — with no internet permission and no ads.">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/sensorfox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SensorFox — Offline Sensor Toolkit &amp; Meters for Android">
+<meta property="og:description" content="Seven hardware meters in one offline Android app: speedometer, bubble level, compass &amp; EMF, decibel meter, lux meter, barometer and sensor inspector. No internet permission, no trackers.">
+<meta property="og:url" content="https://sambanf.github.io/sensorfox/">
+<meta property="og:image" content="https://sambanf.github.io/sensorfox/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/theme.js"></script>
+<script src="../assets/motion.js"></script>
+<style>
+  :root {
+    --bg: #f1f3f8;
+    --surface: #ffffff;
+    --surface-2: #e6eaf2;
+    --surface-3: #d6dce8;
+    --ink: #121622;
+    --ink-dim: #495264;
+    --ink-faint: #778196;
+    --line: #d3d9e6;
+    --line-strong: #b2bccf;
+    --accent: #d95c14;
+    --accent-strong: #b84a0b;
+    --accent-soft: #fff0e5;
+    --brand-deep: #0e121d;
+    --brand-mid: #1f263b;
+    --brand-navy: #161b2a;
+    --brand-orange: #ff7a29;
+    --brand-cyan: #00d2ff;
+    --brand-yellow: #ffc72c;
+    --hero-ink: #f8fafc;
+    --hero-ink-dim: #c7d2e4;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121622; --surface: #1a1f2e; --surface-2: #22283a; --surface-3: #2b3348;
+      --ink: #f8fafc; --ink-dim: #aeb8cc; --ink-faint: #78849c;
+      --line: #2a3145; --line-strong: #3c4660;
+      --accent: #ff7a29; --accent-strong: #ff9857; --accent-soft: #2e1d14;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121622; --surface: #1a1f2e; --surface-2: #22283a; --surface-3: #2b3348;
+    --ink: #f8fafc; --ink-dim: #aeb8cc; --ink-faint: #78849c;
+    --line: #2a3145; --line-strong: #3c4660;
+    --accent: #ff7a29; --accent-strong: #ff9857; --accent-soft: #2e1d14;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--accent-strong); }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--hero-ink);
+  }
+  .topbar .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .lang-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.26); border-radius: 999px;
+    background: rgba(255,255,255,.1);
+  }
+  .lang-toggle button {
+    display: inline-flex; align-items: center; gap: .4rem;
+    border: 0; background: transparent; color: var(--hero-ink-dim);
+    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
+    padding: .3rem .7rem; border-radius: 999px; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .lang-toggle button:hover { color: #fff; }
+  .lang-toggle button[aria-pressed="true"] { background: #fff; color: var(--brand-navy); }
+  .lang-toggle .flag {
+    display: block; width: 20px; height: 10px; border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.15rem; height: 2.15rem; padding: 0;
+    border: 1px solid rgba(255,255,255,.26); border-radius: 999px;
+    background: rgba(255,255,255,.1); color: var(--hero-ink-dim); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+  .theme-toggle svg { display: block; }
+  .theme-toggle .icon-sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, var(--brand-mid) 0%, var(--brand-navy) 52%, var(--brand-deep) 100%);
+    color: var(--hero-ink);
+  }
+  .hero::before {
+    content: ""; position: absolute; pointer-events: none;
+    width: 440px; height: 440px; bottom: -220px; left: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,210,255,.22), transparent 68%);
+  }
+  .hero::after {
+    content: ""; position: absolute; pointer-events: none;
+    width: 540px; height: 540px; top: -240px; right: -140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,122,41,.36), transparent 68%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 128px 1fr; gap: 26px;
+    align-items: start; padding: 34px 0 46px;
+  }
+  .hero-icon {
+    width: 128px; height: 128px; border-radius: 28px; display: block;
+    box-shadow: 0 14px 34px rgba(0,0,0,.38), 0 0 0 1px rgba(255,255,255,.16);
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6.2vw, 52px); font-weight: 800; letter-spacing: -0.025em;
+    margin: 2px 0 8px; line-height: 1.05;
+  }
+  .hero .tagline {
+    font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; color: #fff;
+    margin: 0 0 12px; max-width: 38ch; text-wrap: balance;
+  }
+  .hero .lede { font-size: 15.5px; color: var(--hero-ink-dim); margin: 0 0 22px; max-width: 60ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: #f1f5f9;
+    background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chips li::before { content: "\2713"; color: var(--brand-cyan); font-weight: 700; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-play {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: #fff; color: #121622; text-decoration: none;
+    border-radius: 12px; padding: 11px 20px 11px 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.24);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-play:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+  .btn-play svg { width: 26px; height: 26px; display: block; flex: 0 0 auto; }
+  .btn-play .label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+  .btn-play .label .sm {
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+    font-weight: 700; color: #525e6b;
+  }
+  .btn-play .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-play[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: #f1f5f9; text-decoration: none; font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.32); border-radius: 12px; padding: 12px 18px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .btn-test {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--brand-orange); color: #121622; text-decoration: none;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    border-radius: 12px; padding: 14px 20px;
+    box-shadow: 0 8px 22px rgba(255,122,41,.28);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-test:hover { transform: translateY(-1px); background: #ff8c44; box-shadow: 0 12px 28px rgba(255,122,41,.36); }
+  .btn-test svg { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
+    .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-play, .btn-ghost, .btn-test { justify-content: center; }
+  }
+
+  /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
+  @keyframes hero-rise { from { opacity: 0; translate: 0 22px; } }
+  @keyframes hero-pop { from { opacity: 0; scale: .88; } }
+  html.motion .hero-icon { animation: hero-pop .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > * { animation: hero-rise .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > :nth-child(1) { animation-delay: .06s; }
+  html.motion .hero-inner > div > :nth-child(2) { animation-delay: .14s; }
+  html.motion .hero-inner > div > :nth-child(3) { animation-delay: .22s; }
+  html.motion .hero-inner > div > :nth-child(4) { animation-delay: .3s; }
+  html.motion .hero-inner > div > :nth-child(5) { animation-delay: .38s; }
+  html.motion .hero-inner > div > :nth-child(6) { animation-delay: .46s; }
+
+  /* ---------- Sections ---------- */
+
+  main { padding-bottom: 20px; }
+  section { padding: 46px 0 0; }
+  section > h2 {
+    font-size: clamp(21px, 3.2vw, 27px); font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  section > .sub { font-size: 15.5px; color: var(--ink-dim); margin: 0 0 24px; max-width: 66ch; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 9px; font-weight: 700;
+  }
+
+  /* ---------- Closed testing ---------- */
+
+  .test-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-top: 3px solid var(--accent); border-radius: 14px; padding: 24px;
+  }
+  .test-steps { list-style: none; counter-reset: t; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .test-steps li {
+    counter-increment: t; position: relative; padding-left: 48px;
+    font-size: 14.5px; color: var(--ink-dim);
+  }
+  .test-steps li::before {
+    content: counter(t); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .test-steps strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+  .test-steps p { margin: 0 0 10px; max-width: 62ch; }
+  .btn-step {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft); color: var(--accent-strong); text-decoration: none;
+    font-size: 14px; font-weight: 700; border: 1px solid transparent;
+    border-radius: 10px; padding: 9px 15px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .btn-step:hover { border-color: var(--accent); }
+  .btn-step svg { width: 16px; height: 16px; display: block; }
+  .test-note {
+    margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 13.5px; color: var(--ink-faint); max-width: 72ch;
+  }
+
+  .promise {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  .promise p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 70ch; }
+  .promise p:last-child { margin-bottom: 0; }
+  .promise .kicker { color: var(--ink); font-weight: 600; font-size: 15.5px; }
+
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .why-grid div {
+    background: var(--surface-2); border-radius: 10px; padding: 16px 18px;
+    font-size: 14px; color: var(--ink-dim);
+  }
+  .why-grid strong { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+  .why-grid span { display: block; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 12px;
+  }
+  .card .ico svg { width: 20px; height: 20px; display: block; }
+  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .card p { font-size: 14.5px; color: var(--ink-dim); margin: 0; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 48px;
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; }
+  td {
+    text-align: left; padding: 12px; border-bottom: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink-dim); vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .faq { display: grid; gap: 10px; }
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px;
+  }
+  details[open] { border-color: var(--line-strong); }
+  summary {
+    cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 600;
+    color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "+"; flex: 0 0 auto; font-family: var(--font-mono); font-size: 17px;
+    font-weight: 700; color: var(--accent-strong); width: 16px;
+  }
+  details[open] summary::before { content: "\2212"; }
+  details p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 16px; max-width: 68ch; }
+
+  .closing {
+    margin-top: 52px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 30px 26px; text-align: center;
+  }
+  .closing h2 { font-size: clamp(20px, 3vw, 25px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .closing p { font-size: 15px; color: var(--ink-dim); margin: 0 auto 20px; max-width: 54ch; }
+  .closing .btn-play { background: var(--accent); color: #fff; box-shadow: none; }
+  .closing .btn-play .label .sm { color: rgba(255,255,255,.85); }
+  .closing .btn-play:hover { background: var(--accent-strong); }
+  .closing .cta-row { justify-content: center; }
+  .closing .btn-ghost { color: var(--accent-strong); border-color: var(--line-strong); }
+  .closing .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  footer.end {
+    margin-top: 46px; border-top: 1px solid var(--line);
+    padding: 22px 0 60px; font-size: 13.5px; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  footer.end a { color: var(--accent-strong); }
+  footer.end .spacer { flex: 1 1 auto; }
+</style>
+</head>
+<body data-scroll-progress>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="brand">
+        <img src="assets/icon-192.png" alt="" width="26" height="26">
+        SensorFox
+      </span>
+      <span class="spacer"></span>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>EN
+        </button>
+        <button type="button" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="15" fill="#E70011"/><rect y="15" width="60" height="15" fill="#F7F7F7"/></svg>ID
+        </button>
+      </div>
+      <button type="button" class="theme-toggle" aria-label="Dark mode / Mode gelap" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="assets/icon-512.png" width="128" height="128"
+           alt="SensorFox app icon" data-i18n-attr="alt:iconAlt">
+      <div>
+        <h1>SensorFox</h1>
+        <p class="tagline" data-i18n="tagline">Sensor toolkit &amp; meters, 100% offline.</p>
+        <p class="lede" data-i18n="lede">Speedometer, bubble level, compass &amp; metal detector, sound meter, lux meter, barometer and sensor inspector — smoothed 60fps gauges built directly on your phone's hardware.</p>
+        <ul class="chips">
+          <li data-i18n="chip1">No internet permission</li>
+          <li data-i18n="chip2">Battery-safe sensors</li>
+          <li data-i18n="chip3">No ads or tracking</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn-test" href="#test">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+            <span data-i18n="testCta">Become a tester</span>
+          </a>
+          <a class="btn-play" data-play="id.my.blankpoof.sensorfox" aria-disabled="true">
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+              <path fill="#2196F3" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+              <path fill="#4CAF50" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+              <path fill="#FFC107" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+              <path fill="#F44336" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+            </svg>
+            <span class="label">
+              <span class="sm" data-i18n="playSoon">Coming soon on</span>
+              <span class="lg">Google Play</span>
+            </span>
+          </a>
+          <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="test">
+      <p class="eyebrow" data-reveal data-i18n="ebTest">Early access</p>
+      <h2 data-reveal data-i18n="h2Test">Help test SensorFox before it launches</h2>
+      <p class="sub" data-reveal data-i18n="subTest">SensorFox is in closed testing on Google Play. Join the testers group first; after that the Play Store will let you install it.</p>
+
+      <div class="test-box" data-reveal="load">
+        <ol class="test-steps">
+          <li>
+            <strong data-i18n="t1t">Join the testers group</strong>
+            <p data-i18n="t1b">Open the Google Group and tap "Join group". Use the Google account you use on your phone's Play Store.</p>
+            <a class="btn-step" href="https://groups.google.com/g/blankpoof-internal-testers" target="_blank" rel="noopener">
+              <span data-i18n="t1btn">Join Google Group</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t2t">Become a tester</strong>
+            <p data-i18n="t2b">Open the testing page with the same account and tap "Become a tester".</p>
+            <a class="btn-step" href="https://play.google.com/apps/testing/id.my.blankpoof.sensorfox" target="_blank" rel="noopener">
+              <span data-i18n="t2btn">Open testing page</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t3t">Install from Google Play</strong>
+            <p data-i18n="t3b">Install SensorFox from its Play Store page. Please keep it installed for at least 14 days.</p>
+            <a class="btn-step" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.sensorfox" target="_blank" rel="noopener">
+              <span data-i18n="t3btn">Open in Google Play</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+        </ol>
+        <p class="test-note" data-i18n="testNote">Page says the app isn't available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.</p>
+      </div>
+    </section>
+
+    <section id="offline">
+      <p class="eyebrow" data-reveal data-i18n="ebOffline">Offline by design</p>
+      <h2 data-reveal data-i18n="h2Offline">Real hardware meters, zero network</h2>
+      <p class="sub" data-reveal data-i18n="subOffline">Most utility apps bundle ad SDKs, trackers and background telemetry. SensorFox strips network access out of the manifest altogether.</p>
+
+      <div class="promise" data-reveal="load">
+        <p class="kicker" data-i18n="promise1">SensorFox explicitly removes Android's INTERNET and ACCESS_NETWORK_STATE permissions.</p>
+        <p data-i18n="promise2">Both permissions are stripped from the merged manifest at build time, so Android blocks any network connection at the OS level. Your GPS readings, microphone levels and sensor data never leave your phone.</p>
+        <p data-i18n="promise3">Every sensor listener, GPS callback and microphone stream is tied to the screen lifecycle — registering strictly while a tool is open and stopping the moment you leave or lock your phone.</p>
+      </div>
+
+      <div class="why-grid">
+        <div data-reveal="load"><strong data-i18n="why1t">Works off the grid</strong><span data-i18n="why1b">Trails, workshops, rooftops or airplane mode: every meter reads your device hardware directly.</span></div>
+        <div data-reveal="load"><strong data-i18n="why2t">Kind to your battery</strong><span data-i18n="why2b">No background services or wake locks. Hardware streams stop immediately in onPause.</span></div>
+        <div data-reveal="load"><strong data-i18n="why3t">Nothing recorded or sent</strong><span data-i18n="why3b">Sound levels are calculated in memory only. No analytics, no ads, no crash uploads.</span></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <p class="eyebrow" data-reveal data-i18n="ebFeatures">Seven tools in one</p>
+      <h2 data-reveal data-i18n="h2Features">Every meter your phone's sensors can power</h2>
+      <p class="sub" data-reveal data-i18n="subFeatures">Purpose-built 60fps Canvas dials, live sparkline charts and low-pass filtering for steady, readable measurements.</p>
+
+      <div class="features">
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13 16 9"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="13" r="1.5"/></svg></span>
+          <h3 data-i18n="f1t">Speedometer &amp; Odometer</h3>
+          <p data-i18n="f1b">Live GPS speed in km/h or mph, trip distance with stationary drift filtering, accuracy gate (&lt; 15m), Max/Avg speed, altitude and speed sparkline.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+          <h3 data-i18n="f2t">Bubble Level &amp; Inclinometer</h3>
+          <p data-i18n="f2b">2D circular bullseye waterpas with crosshairs, 0° level lock indicator (±0.6°), Pitch &amp; Roll degrees and custom zero-point calibration.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+          <h3 data-i18n="f3t">Digital Compass &amp; Metal Detector</h3>
+          <p data-i18n="f3b">360° rotating compass rose with wraparound smoothing, cardinal directions, live EMF strength in µT and a metal proximity alert bar.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3M8 22h8"/></svg></span>
+          <h3 data-i18n="f4t">Sound Meter (dB)</h3>
+          <p data-i18n="f4b">Real-time PCM 16-bit RMS decibel meter processed strictly in memory, with -20 to +20 dB calibration, Min/Avg/Max stats and noise classifier.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+          <h3 data-i18n="f5t">Light Meter (Lux)</h3>
+          <p data-i18n="f5b">Logarithmic radial lux gauge from 0 to 100,000 lx with environment labels (Pitch Dark to Direct Sun), Min/Avg/Max readouts and history sparkline.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></span>
+          <h3 data-i18n="f6t">Barometer &amp; Altimeter</h3>
+          <p data-i18n="f6b">Atmospheric pressure in hPa, barometric altitude in meters and feet, adjustable QNH sea-level reference and weather tendency badge.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+          <h3 data-i18n="f7t">Sensor Inspector</h3>
+          <p data-i18n="f7b">Full inventory of your phone's hardware sensors: Available vs Missing status, vendor, power draw (mA), max range and tap-to-stream live raw values.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></span>
+          <h3 data-i18n="f8t">Smoothed 60fps gauges</h3>
+          <p data-i18n="f8b">Exponential moving average low-pass filters and angular wraparound math keep needles and bubbles silky smooth without jitter or 360° spin-backs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <p class="eyebrow" data-reveal data-i18n="ebStart">Getting started</p>
+      <h2 data-reveal data-i18n="h2Start">Measuring in seconds</h2>
+      <ol class="steps">
+        <li data-reveal><strong data-i18n="s1t">Install and open</strong><span data-i18n="s1b">Land straight on the SensorFox dashboard with all seven tools ready — no onboarding walls, no login.</span></li>
+        <li data-reveal><strong data-i18n="s2t">Pick a meter</strong><span data-i18n="s2b">Bubble Level, Compass, Lux Meter, Barometer and Sensor Inspector work right away with zero permissions.</span></li>
+        <li data-reveal><strong data-i18n="s3t">Grant optional permissions only when needed</strong><span data-i18n="s3b">Location is asked only when opening Speedometer, and Microphone only when opening Sound Meter.</span></li>
+        <li data-reveal><strong data-i18n="s4t">Calibrate for your phone</strong><span data-i18n="s4b">Set a custom zero-point on the bubble level, adjust dB offset on the sound meter, or tune QNH sea-level pressure on the barometer.</span></li>
+      </ol>
+    </section>
+
+    <section id="specs">
+      <p class="eyebrow" data-reveal data-i18n="ebSpecs">At a glance</p>
+      <h2 data-reveal data-i18n="h2Specs">The details</h2>
+      <div class="table-scroll" data-reveal>
+        <table>
+          <tbody>
+            <tr><td data-i18n="sp1k">Platform</td><td data-i18n="sp1v">Android 8.0 (API 26) or later, via Google Play</td></tr>
+            <tr><td data-i18n="sp2k">Package</td><td>id.my.blankpoof.sensorfox</td></tr>
+            <tr><td data-i18n="sp3k">Internet</td><td data-i18n="sp3v">INTERNET and ACCESS_NETWORK_STATE stripped at build time</td></tr>
+            <tr><td data-i18n="sp4k">Account</td><td data-i18n="sp4v">None: no sign-up, no server, no cloud sync</td></tr>
+            <tr><td data-i18n="sp5k">Permissions</td><td data-i18n="sp5v">Location (Speedometer only) and Microphone (Sound Meter only), asked at runtime</td></tr>
+            <tr><td data-i18n="sp6k">Hardware</td><td data-i18n="sp6v">All sensors are optional — missing sensors show a clear unavailable state instead of crashing</td></tr>
+            <tr><td data-i18n="sp7k">Signal processing</td><td data-i18n="sp7v">60fps Jetpack Compose Canvas gauges with EMA low-pass smoothing</td></tr>
+            <tr><td data-i18n="sp8k">Lifecycle</td><td data-i18n="sp8v">Sensors, GPS and audio listeners pause automatically when you leave the screen</td></tr>
+            <tr><td data-i18n="sp9k">Ads and analytics</td><td data-i18n="sp9v">None, and no crash reporting</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <p class="eyebrow" data-reveal data-i18n="ebFaq">Questions</p>
+      <h2 data-reveal data-i18n="h2Faq">Frequently asked</h2>
+      <div class="faq">
+        <details data-reveal>
+          <summary data-i18n="q1">Does SensorFox need an internet connection?</summary>
+          <p data-i18n="a1">No. SensorFox explicitly strips Android's INTERNET and ACCESS_NETWORK_STATE permissions from its manifest. Even the GPS speedometer works offline using satellite signals directly.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q2">Why does it ask for Location or Microphone permission?</summary>
+          <p data-i18n="a2">Location is requested only if you open the Speedometer to read GPS speed and trip distance. Microphone is requested only if you open the Sound Meter to calculate live decibel levels. All other tools need no permissions at all.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q3">Does the Sound Meter record or save audio?</summary>
+          <p data-i18n="a3">No. Audio samples are read in memory solely to compute RMS amplitude and decibels, then discarded immediately. Nothing is written to storage and nothing can be uploaded.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q4">What if my phone doesn't have a barometer or magnetometer?</summary>
+          <p data-i18n="a4">All hardware features are marked optional so SensorFox installs on any Android 8.0+ phone. If a specific sensor is missing, that tool shows a clear unavailable screen, and Sensor Inspector lists exactly which sensors your phone has.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q5">Will it drain my battery in the background?</summary>
+          <p data-i18n="a5">No. Every sensor, GPS callback and microphone stream is bound to the screen's resume/pause lifecycle. As soon as you switch apps or lock the screen, all hardware listeners stop.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q6">Can I calibrate the readings?</summary>
+          <p data-i18n="a6">Yes. Bubble Level supports a custom zero-point offset, Sound Meter includes a -20 to +20 dB calibration slider, and Barometer lets you adjust the sea-level reference pressure (QNH) for accurate altitude.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q7">Are there any ads, subscriptions or locked tools?</summary>
+          <p data-i18n="a7">None. All seven tools are available out of the box with no ads, no paywall and no account.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="closing" data-reveal="zoom">
+      <h2 data-i18n="closeH">Your phone already has the sensors</h2>
+      <p data-i18n="closeP">SensorFox gives them clean, 60fps instruments — completely offline and private.</p>
+      <div class="cta-row">
+        <a class="btn-play" data-play="id.my.blankpoof.sensorfox" aria-disabled="true">
+          <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+            <path fill="#fff" opacity=".95" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+            <path fill="#fff" opacity=".66" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+          </svg>
+          <span class="label">
+            <span class="sm" data-i18n="playSoon">Coming soon on</span>
+            <span class="lg">Google Play</span>
+          </span>
+        </a>
+        <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+      </div>
+    </div>
+
+    <footer class="end">
+      <span>SensorFox</span>
+      <a href="privacy/" data-i18n="fPrivacy">Privacy policy</a>
+      <span class="spacer"></span>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+    </footer>
+
+  </div>
+</main>
+
+<script src="../assets/lang.js"></script>
+<script>
+var I18N = {
+  en: {
+    _title: 'SensorFox — Offline Sensor Toolkit & Meters for Android',
+    _meta: 'SensorFox is a 100% offline Android sensor toolkit and meter suite. Speedometer, bubble level, compass & EMF metal detector, sound meter, lux meter, barometer and sensor inspector — with no internet permission and no ads.',
+    iconAlt: 'SensorFox app icon',
+    tagline: 'Sensor toolkit & meters, 100% offline.',
+    lede: 'Speedometer, bubble level, compass & metal detector, sound meter, lux meter, barometer and sensor inspector — smoothed 60fps gauges built directly on your phone\'s hardware.',
+    chip1: 'No internet permission',
+    chip2: 'Battery-safe sensors',
+    chip3: 'No ads or tracking',
+    playSm: 'Get it on',
+    playSoon: 'Coming soon on',
+    privacyCta: 'Read the privacy policy',
+
+    ebTest: 'Early access',
+    h2Test: 'Help test SensorFox before it launches',
+    subTest: 'SensorFox is in closed testing on Google Play. Join the testers group first; after that the Play Store will let you install it.',
+    testCta: 'Become a tester',
+    t1t: 'Join the testers group',
+    t1b: 'Open the Google Group and tap "Join group". Use the Google account you use on your phone\'s Play Store.',
+    t1btn: 'Join Google Group',
+    t2t: 'Become a tester',
+    t2b: 'Open the testing page with the same account and tap "Become a tester".',
+    t2btn: 'Open testing page',
+    t3t: 'Install from Google Play',
+    t3b: 'Install SensorFox from its Play Store page. Please keep it installed for at least 14 days.',
+    t3btn: 'Open in Google Play',
+    testNote: 'Page says the app isn\'t available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.',
+
+    ebOffline: 'Offline by design',
+    h2Offline: 'Real hardware meters, zero network',
+    subOffline: 'Most utility apps bundle ad SDKs, trackers and background telemetry. SensorFox strips network access out of the manifest altogether.',
+    promise1: "SensorFox explicitly removes Android's INTERNET and ACCESS_NETWORK_STATE permissions.",
+    promise2: 'Both permissions are stripped from the merged manifest at build time, so Android blocks any network connection at the OS level. Your GPS readings, microphone levels and sensor data never leave your phone.',
+    promise3: 'Every sensor listener, GPS callback and microphone stream is tied to the screen lifecycle — registering strictly while a tool is open and stopping the moment you leave or lock your phone.',
+    why1t: 'Works off the grid',
+    why1b: 'Trails, workshops, rooftops or airplane mode: every meter reads your device hardware directly.',
+    why2t: 'Kind to your battery',
+    why2b: 'No background services or wake locks. Hardware streams stop immediately in onPause.',
+    why3t: 'Nothing recorded or sent',
+    why3b: 'Sound levels are calculated in memory only. No analytics, no ads, no crash uploads.',
+
+    ebFeatures: 'Seven tools in one',
+    h2Features: "Every meter your phone's sensors can power",
+    subFeatures: 'Purpose-built 60fps Canvas dials, live sparkline charts and low-pass filtering for steady, readable measurements.',
+    f1t: 'Speedometer & Odometer',
+    f1b: 'Live GPS speed in km/h or mph, trip distance with stationary drift filtering, accuracy gate (< 15m), Max/Avg speed, altitude and speed sparkline.',
+    f2t: 'Bubble Level & Inclinometer',
+    f2b: '2D circular bullseye waterpas with crosshairs, 0° level lock indicator (±0.6°), Pitch & Roll degrees and custom zero-point calibration.',
+    f3t: 'Digital Compass & Metal Detector',
+    f3b: '360° rotating compass rose with wraparound smoothing, cardinal directions, live EMF strength in µT and a metal proximity alert bar.',
+    f4t: 'Sound Meter (dB)',
+    f4b: 'Real-time PCM 16-bit RMS decibel meter processed strictly in memory, with -20 to +20 dB calibration, Min/Avg/Max stats and noise classifier.',
+    f5t: 'Light Meter (Lux)',
+    f5b: 'Logarithmic radial lux gauge from 0 to 100,000 lx with environment labels (Pitch Dark to Direct Sun), Min/Avg/Max readouts and history sparkline.',
+    f6t: 'Barometer & Altimeter',
+    f6b: 'Atmospheric pressure in hPa, barometric altitude in meters and feet, adjustable QNH sea-level reference and weather tendency badge.',
+    f7t: 'Sensor Inspector',
+    f7b: "Full inventory of your phone's hardware sensors: Available vs Missing status, vendor, power draw (mA), max range and tap-to-stream live raw values.",
+    f8t: 'Smoothed 60fps gauges',
+    f8b: 'Exponential moving average low-pass filters and angular wraparound math keep needles and bubbles silky smooth without jitter or 360° spin-backs.',
+
+    ebStart: 'Getting started',
+    h2Start: 'Measuring in seconds',
+    s1t: 'Install and open',
+    s1b: 'Land straight on the SensorFox dashboard with all seven tools ready — no onboarding walls, no login.',
+    s2t: 'Pick a meter',
+    s2b: 'Bubble Level, Compass, Lux Meter, Barometer and Sensor Inspector work right away with zero permissions.',
+    s3t: 'Grant optional permissions only when needed',
+    s3b: 'Location is asked only when opening Speedometer, and Microphone only when opening Sound Meter.',
+    s4t: 'Calibrate for your phone',
+    s4b: 'Set a custom zero-point on the bubble level, adjust dB offset on the sound meter, or tune QNH sea-level pressure on the barometer.',
+
+    ebSpecs: 'At a glance',
+    h2Specs: 'The details',
+    sp1k: 'Platform',
+    sp1v: 'Android 8.0 (API 26) or later, via Google Play',
+    sp2k: 'Package',
+    sp3k: 'Internet',
+    sp3v: 'INTERNET and ACCESS_NETWORK_STATE stripped at build time',
+    sp4k: 'Account',
+    sp4v: 'None: no sign-up, no server, no cloud sync',
+    sp5k: 'Permissions',
+    sp5v: 'Location (Speedometer only) and Microphone (Sound Meter only), asked at runtime',
+    sp6k: 'Hardware',
+    sp6v: 'All sensors are optional — missing sensors show a clear unavailable state instead of crashing',
+    sp7k: 'Signal processing',
+    sp7v: '60fps Jetpack Compose Canvas gauges with EMA low-pass smoothing',
+    sp8k: 'Lifecycle',
+    sp8v: 'Sensors, GPS and audio listeners pause automatically when you leave the screen',
+    sp9k: 'Ads and analytics',
+    sp9v: 'None, and no crash reporting',
+
+    ebFaq: 'Questions',
+    h2Faq: 'Frequently asked',
+    q1: 'Does SensorFox need an internet connection?',
+    a1: "No. SensorFox explicitly strips Android's INTERNET and ACCESS_NETWORK_STATE permissions from its manifest. Even the GPS speedometer works offline using satellite signals directly.",
+    q2: 'Why does it ask for Location or Microphone permission?',
+    a2: 'Location is requested only if you open the Speedometer to read GPS speed and trip distance. Microphone is requested only if you open the Sound Meter to calculate live decibel levels. All other tools need no permissions at all.',
+    q3: 'Does the Sound Meter record or save audio?',
+    a3: 'No. Audio samples are read in memory solely to compute RMS amplitude and decibels, then discarded immediately. Nothing is written to storage and nothing can be uploaded.',
+    q4: "What if my phone doesn't have a barometer or magnetometer?",
+    a4: 'All hardware features are marked optional so SensorFox installs on any Android 8.0+ phone. If a specific sensor is missing, that tool shows a clear unavailable screen, and Sensor Inspector lists exactly which sensors your phone has.',
+    q5: 'Will it drain my battery in the background?',
+    a5: "No. Every sensor, GPS callback and microphone stream is bound to the screen's resume/pause lifecycle. As soon as you switch apps or lock the screen, all hardware listeners stop.",
+    q6: 'Can I calibrate the readings?',
+    a6: 'Yes. Bubble Level supports a custom zero-point offset, Sound Meter includes a -20 to +20 dB calibration slider, and Barometer lets you adjust the sea-level reference pressure (QNH) for accurate altitude.',
+    q7: 'Are there any ads, subscriptions or locked tools?',
+    a7: 'None. All seven tools are available out of the box with no ads, no paywall and no account.',
+
+    closeH: 'Your phone already has the sensors',
+    closeP: 'SensorFox gives them clean, 60fps instruments — completely offline and private.',
+    fPrivacy: 'Privacy policy',
+    fBy: 'Made by Samba Nugraha'
+  },
+
+  id: {
+    _title: 'SensorFox — Kit Sensor & Alat Ukur Offline untuk Android',
+    _meta: 'SensorFox adalah aplikasi alat ukur dan sensor Android yang 100% offline. Speedometer, waterpas, kompas & detektor logam EMF, pengukur kebisingan dB, pengukur cahaya lux, barometer, dan inspektor sensor — tanpa izin internet dan tanpa iklan.',
+    iconAlt: 'Ikon aplikasi SensorFox',
+    tagline: 'Kit sensor & alat ukur, 100% offline.',
+    lede: 'Speedometer, waterpas, kompas & detektor logam, pengukur suara, pengukur cahaya, barometer, dan inspektor sensor — jarum 60fps yang halus langsung dari perangkat keras HP Anda.',
+    chip1: 'Tanpa izin internet',
+    chip2: 'Hemat baterai',
+    chip3: 'Tanpa iklan atau pelacakan',
+    playSm: 'Dapatkan di',
+    playSoon: 'Segera hadir di',
+    privacyCta: 'Baca kebijakan privasi',
+
+    ebTest: 'Akses awal',
+    h2Test: 'Bantu uji SensorFox sebelum rilis',
+    subTest: 'SensorFox sedang dalam pengujian tertutup di Google Play. Gabung ke grup penguji dulu; setelah itu Play Store akan mengizinkan Anda memasangnya.',
+    testCta: 'Jadi penguji',
+    t1t: 'Gabung ke grup penguji',
+    t1b: 'Buka Google Group lalu ketuk "Gabung ke grup". Gunakan akun Google yang sama dengan Play Store di HP Anda.',
+    t1btn: 'Gabung Google Group',
+    t2t: 'Jadi penguji',
+    t2b: 'Buka halaman pengujian dengan akun yang sama lalu ketuk "Jadi penguji".',
+    t2btn: 'Buka halaman pengujian',
+    t3t: 'Pasang dari Google Play',
+    t3b: 'Pasang SensorFox dari halaman Play Store-nya. Mohon biarkan terpasang minimal 14 hari.',
+    t3btn: 'Buka di Google Play',
+    testNote: 'Halaman bilang aplikasi tidak tersedia? Pastikan Anda bergabung ke grup dengan akun Google yang sama, tunggu beberapa menit, lalu coba lagi. Bergabung ke grup hanya membagikan alamat email Anda ke pemilik grup.',
+
+    ebOffline: 'Offline sejak awal',
+    h2Offline: 'Alat ukur perangkat keras, nol jaringan',
+    subOffline: 'Kebanyakan aplikasi utilitas dipenuhi SDK iklan, pelacak, dan telemetri latar belakang. SensorFox menghapus akses jaringan langsung dari manifesnya.',
+    promise1: 'SensorFox secara eksplisit menghapus izin INTERNET dan ACCESS_NETWORK_STATE Android.',
+    promise2: 'Kedua izin dihapus dari manifes gabungan saat proses build, sehingga Android memblokir koneksi jaringan di level sistem operasi. Pembacaan GPS, mikrofon, dan sensor Anda tidak pernah meninggalkan HP.',
+    promise3: 'Setiap pendengar sensor, callback GPS, dan aliran mikrofon terikat pada siklus layar — hanya aktif saat alat dibuka dan langsung berhenti saat Anda berpindah aplikasi atau mengunci layar.',
+    why1t: 'Jalan di luar jangkauan sinyal',
+    why1b: 'Di jalur pendakian, bengkel, atap, atau mode pesawat: semua alat ukur membaca perangkat keras HP secara langsung.',
+    why2t: 'Ramah baterai',
+    why2b: 'Tanpa layanan latar belakang atau wake lock. Semua aliran sensor berhenti seketika saat onPause.',
+    why3t: 'Tidak ada yang direkam atau dikirim',
+    why3b: 'Tingkat suara dihitung di memori saja. Tanpa analitik, tanpa iklan, tanpa unggahan laporan galat.',
+
+    ebFeatures: 'Tujuh alat dalam satu aplikasi',
+    h2Features: 'Semua meter yang bisa dijalankan sensor HP Anda',
+    subFeatures: 'Dial Canvas 60fps buatan khusus, grafik sparkline langsung, dan filter low-pass agar hasil ukur stabil dan mudah dibaca.',
+    f1t: 'Speedometer & Odometer',
+    f1b: 'Kecepatan GPS langsung dalam km/jam atau mph, jarak tempuh dengan filter drift saat diam, gerbang akurasi (< 15m), kecepatan Maks/Rata-rata, ketinggian, dan grafik sparkline.',
+    f2t: 'Waterpas & Inklinometer',
+    f2b: 'Waterpas melingkar 2D dengan garis bidik, indikator kunci rata 0° (±0,6°), sudut Pitch & Roll dalam derajat, serta kalibrasi titik nol kustom.',
+    f3t: 'Kompas Digital & Detektor Logam',
+    f3b: 'Mawar kompas berputar 360° dengan penghalusan sudut, arah mata angin, kekuatan medan magnet EMF dalam µT, dan bilah peringatan kedekatan logam.',
+    f4t: 'Pengukur Suara (dB)',
+    f4b: 'Pengukur desibel RMS PCM 16-bit secara langsung di memori, lengkap dengan kalibrasi -20 hingga +20 dB, statistik Min/Rata-rata/Maks, dan klasifikasi kebisingan.',
+    f5t: 'Pengukur Cahaya (Lux)',
+    f5b: 'Meter lux radial logaritmik dari 0 hingga 100.000 lx dengan label kondisi cahaya (Gelap Gulita hingga Sinar Matahari Langsung), statistik Min/Rata-rata/Maks, dan sparkline riwayat.',
+    f6t: 'Barometer & Altimeter',
+    f6b: 'Tekanan atmosfer dalam hPa, ketinggian barometrik dalam meter dan kaki, referensi permukaan laut QNH yang bisa disesuaikan, dan indikator kecenderungan cuaca.',
+    f7t: 'Inspektor Sensor',
+    f7b: 'Daftar lengkap sensor perangkat keras HP Anda: status Tersedia vs Tidak Ada, vendor, konsumsi daya (mA), rentang maksimum, dan ketuk untuk melihat data mentah secara langsung.',
+    f8t: 'Jarum 60fps yang halus',
+    f8b: 'Filter low-pass exponential moving average dan perhitungan sudut 360° menjaga jarum dan gelembung tetap halus tanpa bergetar atau berputar balik.',
+
+    ebStart: 'Mulai',
+    h2Start: 'Mengukur dalam hitungan detik',
+    s1t: 'Pasang lalu buka',
+    s1b: 'Langsung masuk ke dasbor SensorFox dengan ketujuh alat siap pakai — tanpa layar pendaftaran, tanpa login.',
+    s2t: 'Pilih alat ukur',
+    s2b: 'Waterpas, Kompas, Pengukur Cahaya, Barometer, dan Inspektor Sensor langsung berjalan tanpa izin apa pun.',
+    s3t: 'Berikan izin opsional hanya saat diperlukan',
+    s3b: 'Izin Lokasi hanya diminta saat membuka Speedometer, dan Mikrofon hanya saat membuka Pengukur Suara.',
+    s4t: 'Kalibrasi sesuai HP Anda',
+    s4b: 'Atur titik nol pada waterpas, geser offset dB pada pengukur suara, atau sesuaikan tekanan permukaan laut QNH pada barometer.',
+
+    ebSpecs: 'Ringkasan',
+    h2Specs: 'Detailnya',
+    sp1k: 'Platform',
+    sp1v: 'Android 8.0 (API 26) ke atas, lewat Google Play',
+    sp2k: 'Paket',
+    sp3k: 'Internet',
+    sp3v: 'Izin INTERNET dan ACCESS_NETWORK_STATE dihapus saat proses build',
+    sp4k: 'Akun',
+    sp4v: 'Tidak ada: tanpa daftar, tanpa server, tanpa sinkronisasi cloud',
+    sp5k: 'Izin',
+    sp5v: 'Lokasi (khusus Speedometer) dan Mikrofon (khusus Pengukur Suara), diminta saat dibuka',
+    sp6k: 'Perangkat keras',
+    sp6v: 'Semua sensor bersifat opsional — jika sensor tidak ada, alat menampilkan status tidak tersedia dengan rapi',
+    sp7k: 'Pemrosesan sinyal',
+    sp7v: 'Dial Canvas Jetpack Compose 60fps dengan penghalusan low-pass EMA',
+    sp8k: 'Siklus daya',
+    sp8v: 'Sensor, GPS, dan pendengar audio berhenti otomatis saat Anda meninggalkan layar',
+    sp9k: 'Iklan dan analitik',
+    sp9v: 'Tidak ada, begitu pula laporan galat',
+
+    ebFaq: 'Pertanyaan',
+    h2Faq: 'Sering ditanyakan',
+    q1: 'Apakah SensorFox butuh koneksi internet?',
+    a1: 'Tidak. SensorFox secara eksplisit menghapus izin INTERNET dan ACCESS_NETWORK_STATE Android dari manifesnya. Bahkan speedometer GPS tetap bekerja offline memakai sinyal satelit langsung.',
+    q2: 'Mengapa aplikasi meminta izin Lokasi atau Mikrofon?',
+    a2: 'Lokasi hanya diminta jika Anda membuka Speedometer untuk membaca kecepatan GPS dan jarak tempuh. Mikrofon hanya diminta jika Anda membuka Pengukur Suara untuk menghitung tingkat desibel langsung. Alat lainnya tidak butuh izin sama sekali.',
+    q3: 'Apakah Pengukur Suara merekam atau menyimpan audio?',
+    a3: 'Tidak. Sampel audio dibaca di memori hanya untuk menghitung amplitudo RMS dan desibel, lalu langsung dibuang. Tidak ada yang disimpan ke penyimpanan dan tidak ada yang bisa diunggah.',
+    q4: 'Bagaimana jika HP saya tidak punya barometer atau magnetometer?',
+    a4: 'Semua fitur perangkat keras ditandai opsional sehingga SensorFox bisa dipasang di HP Android 8.0+ mana pun. Jika sensor tertentu tidak ada, alat tersebut menampilkan layar tidak tersedia yang jelas, dan Inspektor Sensor menunjukkan daftar lengkap sensor yang ada di HP Anda.',
+    q5: 'Apakah aplikasi ini menguras baterai di latar belakang?',
+    a5: 'Tidak. Setiap sensor, callback GPS, dan aliran mikrofon terikat pada siklus resume/pause layar. Begitu Anda berpindah aplikasi atau mengunci layar, semua pendengar perangkat keras langsung berhenti.',
+    q6: 'Bisakah saya mengkalibrasi hasil pembacaannya?',
+    a6: 'Bisa. Waterpas mendukung offset titik nol kustom, Pengukur Suara memiliki slider kalibrasi -20 hingga +20 dB, dan Barometer memungkinkan penyesuaian tekanan permukaan laut (QNH) untuk ketinggian yang akurat.',
+    q7: 'Apakah ada iklan, langganan, atau alat yang dikunci?',
+    a7: 'Tidak ada. Ketujuh alat langsung tersedia sejak awal tanpa iklan, tanpa bayaran tersembunyi, dan tanpa akun.',
+
+    closeH: 'HP Anda sudah punya sensornya',
+    closeP: 'SensorFox memberinya instrumen 60fps yang rapi — sepenuhnya offline dan privat.',
+    fPrivacy: 'Kebijakan privasi',
+    fBy: 'Dibuat oleh Samba Nugraha'
+  }
+};
+SiteLang.init(I18N);
+</script>
+<script src="../assets/play-status.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensorFox — Privacy Policy</title>
+<link rel="icon" href="../assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/sensorfox/privacy/">
+<script src="../../assets/theme.js"></script>
+<style>
+  :root {
+    --bg: #f1f3f8;
+    --surface: #ffffff;
+    --surface-2: #e6eaf2;
+    --surface-3: #d6dce8;
+    --ink: #121622;
+    --ink-dim: #495264;
+    --ink-faint: #778196;
+    --line: #d3d9e6;
+    --line-strong: #b2bccf;
+    --accent: #d95c14;
+    --accent-strong: #b84a0b;
+    --accent-soft: #fff0e5;
+    --ok: #0e7a96;
+    --ok-soft: #e4f6fb;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121622; --surface: #1a1f2e; --surface-2: #22283a; --surface-3: #2b3348;
+      --ink: #f8fafc; --ink-dim: #aeb8cc; --ink-faint: #78849c;
+      --line: #2a3145; --line-strong: #3c4660;
+      --accent: #ff7a29; --accent-strong: #ff9857; --accent-soft: #2e1d14;
+      --ok: #00d2ff; --ok-soft: #102633;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121622; --surface: #1a1f2e; --surface-2: #22283a; --surface-3: #2b3348;
+    --ink: #f8fafc; --ink-dim: #aeb8cc; --ink-faint: #78849c;
+    --line: #2a3145; --line-strong: #3c4660;
+    --accent: #ff7a29; --accent-strong: #ff9857; --accent-soft: #2e1d14;
+    --ok: #00d2ff; --ok-soft: #102633;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 22px 90px; }
+
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 22px; }
+  header.hero .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 10px;
+  }
+  header.hero h1 {
+    font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.015em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  header.hero p { color: var(--ink-dim); margin: 0; max-width: 64ch; font-size: 15px; }
+  header.hero p.dates {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); margin-top: 14px;
+  }
+
+  header.hero .backlink {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
+    text-decoration: none; margin: 0 0 12px;
+  }
+  header.hero .backlink:hover { color: var(--accent-strong); }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--ok-soft); border: 1px solid var(--line);
+    border-left: 3px solid var(--ok);
+    border-radius: 8px; padding: 14px 16px; margin: 0 0 34px;
+  }
+  .callout .mark { color: var(--ok); font-size: 14px; line-height: 1.6; }
+  .callout p { margin: 0; font-size: 14px; color: var(--ink); max-width: 68ch; }
+
+  section { margin-bottom: 34px; }
+  section > h2 {
+    font-size: 13px; font-family: var(--font-mono); font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  section p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 72ch; }
+  section p strong { color: var(--ink); }
+  section ul { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+  section li { font-size: 15px; color: var(--ink-dim); margin-bottom: 8px; }
+  section li strong { color: var(--ink); }
+
+  code {
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--surface-2); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .table-scroll { overflow-x: auto; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--ink-dim); vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-faint); font-weight: 700;
+  }
+  td:first-child { color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+
+  footer.end {
+    margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-faint);
+  }
+  footer.end a { color: var(--accent-strong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <a class="backlink" href="../">&larr; SensorFox</a>
+    <p class="eyebrow">Privacy Policy</p>
+    <h1>SensorFox Privacy Policy</h1>
+    <p>SensorFox is an offline sensor toolkit and meter suite for Android. All sensor, GPS and
+      audio readings are processed strictly on your device and sent nowhere.</p>
+    <p class="dates">Effective 8 December 2026 &nbsp;&middot;&nbsp; Last updated 8 December 2026</p>
+  </header>
+
+  <div class="callout">
+    <span class="mark">&#9679;</span>
+    <p><strong>The short version.</strong> SensorFox collects nothing, transmits nothing and
+      contains no analytics, advertising or tracking. It has no user accounts and no server. The
+      app explicitly strips Android's internet permissions at build time, so your location, sound
+      levels and hardware sensor readings cannot leave your phone.</p>
+  </div>
+
+  <section>
+    <h2>Who This Policy Covers</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>App</td><td>SensorFox</td></tr>
+        <tr><td>Package</td><td>id.my.blankpoof.sensorfox</td></tr>
+        <tr><td>Developer</td><td>Samba Nugraha</td></tr>
+      </table>
+    </div>
+    <p>This policy covers the SensorFox Android application distributed through Google Play. It
+      does not cover any other app or service.</p>
+  </section>
+
+  <section>
+    <h2>What We Collect</h2>
+    <p><strong>Nothing.</strong> SensorFox has no servers, no accounts and no sign-in. We &mdash;
+      the developer &mdash; receive no location history, no audio recordings, no sensor telemetry,
+      no usage statistics, no crash reports and no device identifiers. There is no data for us to
+      sell, share or lose, because none of it ever reaches us.</p>
+    <p>The app explicitly removes both <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code>
+      from the merged Android manifest using <code>tools:node="remove"</code>. Android enforces
+      this at the operating-system level: an app without those permissions cannot open a network
+      connection, so there is no route by which your data could be transmitted, whether
+      intentionally or by accident.</p>
+  </section>
+
+  <section>
+    <h2>How Sensor Data Is Handled</h2>
+    <p>All measurements are computed live on your device and kept only in volatile memory while
+      you are viewing a tool:</p>
+    <ul>
+      <li><strong>Speedometer &amp; Odometer</strong> &mdash; reads live GPS speed, altitude and
+        trip distance while the Speedometer screen is open. Trip coordinates are never logged or
+        saved to storage.</li>
+      <li><strong>Sound Meter (dB)</strong> &mdash; reads PCM 16-bit audio buffers in memory solely
+        to calculate RMS amplitude and decibel levels, then discards every buffer immediately.
+        Audio is never recorded, saved to a file or transmitted.</li>
+      <li><strong>Hardware Sensors</strong> &mdash; accelerometer, gyroscope, magnetometer, light
+        sensor, barometer and sensor metadata are read only while the relevant screen is active.</li>
+    </ul>
+    <p>Every sensor listener, GPS callback and microphone stream is bound to the screen lifecycle
+      and stops automatically when you leave the tool, switch apps or lock your phone.</p>
+  </section>
+
+  <section>
+    <h2>Permissions and Why They Exist</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Permission</th><th>What it is used for</th></tr>
+        <tr>
+          <td>Location</td>
+          <td><code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code> are
+            requested only when you open the Speedometer tool, to read offline GPS speed, altitude
+            and trip distance. Declining it leaves every other tool fully usable.</td>
+        </tr>
+        <tr>
+          <td>Microphone</td>
+          <td><code>RECORD_AUDIO</code> is requested only when you open the Sound Meter tool, to
+            calculate real-time decibel levels in memory. No audio is ever recorded or stored.
+            Declining it leaves every other tool fully usable.</td>
+        </tr>
+      </table>
+    </div>
+    <p>SensorFox asks for no camera, no contacts, no files/storage, no Bluetooth and no internet
+      access. Tools that use the accelerometer, magnetometer, light sensor or barometer require no
+      runtime permissions at all.</p>
+  </section>
+
+  <section>
+    <h2>Third Parties</h2>
+    <p>SensorFox contains no advertising networks, no analytics providers and no crash-reporting
+      services. Every library it uses runs locally on your device, and none can reach the network
+      because the app has no network permission to grant them.</p>
+    <p>Google Play handles distribution, and Google collects its own installation and device
+      statistics as part of running the store. That is covered by Google's privacy policy, not by
+      this one, and we see only anonymous aggregate figures in the Play Console.</p>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>SensorFox is a general-purpose measurement toolkit and is not directed at children. It
+      collects no information from anyone, of any age, and shows no advertising.</p>
+  </section>
+
+  <section>
+    <h2>Your Data and Your Rights</h2>
+    <p>Because SensorFox collects no data and stores no personal records on any server, there is no
+      account to close and no remote record to request, correct or erase. You can revoke Location or
+      Microphone permissions at any time from Android's app settings, or uninstall the app to
+      remove it completely.</p>
+  </section>
+
+  <section>
+    <h2>Changes to This Policy</h2>
+    <p>If a future version of SensorFox adds a feature that stores or sends data anywhere, this
+      policy will be updated to describe exactly what is stored or sent and why, and the change
+      will be published here before that version is released. The date at the top of this page
+      shows when it was last revised.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy, or about how SensorFox handles your data, can be sent through
+      the developer contact on the app's
+      <a href="https://play.google.com/store/apps/details?id=id.my.blankpoof.sensorfox">Google Play listing</a>.</p>
+  </section>
+
+  <footer class="end">
+    <a href="../">SensorFox</a> &nbsp;&middot;&nbsp; Privacy Policy &nbsp;&middot;&nbsp; 8 December 2026
+  </footer>
+</div>
+</body>
+</html>
