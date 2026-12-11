@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PypitATC — Local AI ATC Companion for MSFS 2024</title>
+<meta name="description" content="PypitATC is a 100% local, offline AI Air Traffic Control companion for Microsoft Flight Simulator 2024. Powered by faster-whisper, Ollama, Piper TTS, a 300–3400 Hz VHF radio filter, and an offline worldwide airport database — no subscriptions or FFmpeg required.">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/pypitatc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PypitATC — Local AI ATC Companion for MSFS 2024">
+<meta property="og:description" content="100% local AI voice ATC for MSFS 2024. SimConnect telemetry, faster-whisper STT, Ollama LLM, Piper TTS with VHF radio filter, and offline worldwide airports.">
+<meta property="og:url" content="https://sambanf.github.io/pypitatc/">
+<meta property="og:image" content="https://sambanf.github.io/pypitatc/assets/launcher.png">
+<meta property="og:image:width" content="798">
+<meta property="og:image:height" content="687">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/theme.js"></script>
+<script src="../assets/motion.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #e7eef6;
+    --surface-3: #d8e3ef;
+    --ink: #121b28;
+    --ink-dim: #475569;
+    --ink-faint: #758599;
+    --line: #d3dde9;
+    --line-strong: #b0c1d4;
+    --accent: #0284c7;
+    --accent-strong: #0369a1;
+    --accent-soft: #e0f2fe;
+    --brand-deep: #0b1626;
+    --brand-mid: #163050;
+    --brand-glow: #38d6f5;
+    --hero-ink: #ffffff;
+    --hero-ink-dim: #c3d3e6;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b121e; --surface: #121c2d; --surface-2: #19263b; --surface-3: #22324c;
+      --ink: #e8f0f8; --ink-dim: #9db0c7; --ink-faint: #6f839c;
+      --line: #23334b; --line-strong: #354a68;
+      --accent: #38bdf8; --accent-strong: #7dd3fc; --accent-soft: #0f2a42;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b121e; --surface: #121c2d; --surface-2: #19263b; --surface-3: #22324c;
+    --ink: #e8f0f8; --ink-dim: #9db0c7; --ink-faint: #6f839c;
+    --line: #23334b; --line-strong: #354a68;
+    --accent: #38bdf8; --accent-strong: #7dd3fc; --accent-soft: #0f2a42;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--accent-strong); }
+  code { font-family: var(--font-mono); font-size: .88em; }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--hero-ink);
+  }
+  .topbar .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .lang-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12);
+  }
+  .lang-toggle button {
+    display: inline-flex; align-items: center; gap: .4rem;
+    border: 0; background: transparent; color: var(--hero-ink-dim);
+    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
+    padding: .3rem .7rem; border-radius: 999px; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .lang-toggle button:hover { color: #fff; }
+  .lang-toggle button[aria-pressed="true"] { background: #fff; color: var(--brand-deep); }
+  .lang-toggle .flag {
+    display: block; width: 20px; height: 10px; border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.15rem; height: 2.15rem; padding: 0;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12); color: var(--hero-ink-dim); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+  .theme-toggle svg { display: block; }
+  .theme-toggle .icon-sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, var(--brand-mid) 0%, #10223a 55%, var(--brand-deep) 100%);
+    color: var(--hero-ink);
+  }
+  .hero::after {
+    content: ""; position: absolute; pointer-events: none;
+    width: 540px; height: 540px; top: -240px; right: -140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(77,167,229,.38), transparent 68%);
+  }
+  .hero::before {
+    content: ""; position: absolute; pointer-events: none;
+    width: 440px; height: 440px; bottom: -260px; left: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,214,245,.22), transparent 68%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 128px 1fr; gap: 26px;
+    align-items: start; padding: 34px 0 46px;
+  }
+  .hero-icon {
+    width: 128px; height: 128px; border-radius: 28px; display: block;
+    box-shadow: 0 14px 34px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6.2vw, 52px); font-weight: 800; letter-spacing: -0.025em;
+    margin: 2px 0 8px; line-height: 1.05;
+  }
+  .hero .tagline {
+    font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; color: #fff;
+    margin: 0 0 12px; max-width: 38ch; text-wrap: balance;
+  }
+  .hero .lede { font-size: 15.5px; color: var(--hero-ink-dim); margin: 0 0 22px; max-width: 58ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: #e6f2fc;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chips li::before {
+    content: "\2713";
+    content: "\2713" / "";
+    color: var(--brand-glow); font-weight: 700;
+  }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-dl {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: #fff; color: #121b28; text-decoration: none;
+    border-radius: 12px; padding: 11px 20px 11px 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-dl:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.34); }
+  .btn-dl svg { width: 26px; height: 26px; display: block; flex: 0 0 auto; }
+  .btn-dl .label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+  .btn-dl .label .sm {
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+    font-weight: 700; color: #475569;
+  }
+  .btn-dl .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #e6f2fc; text-decoration: none; font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.32); border-radius: 12px; padding: 12px 18px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .btn-ghost svg { display: block; flex: 0 0 auto; }
+  .hero .note { font-size: 12.5px; color: var(--hero-ink-dim); margin: 14px 0 0; }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
+    .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-dl, .btn-ghost { justify-content: center; }
+  }
+
+  /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
+  @keyframes hero-rise { from { opacity: 0; translate: 0 22px; } }
+  @keyframes hero-pop { from { opacity: 0; scale: .88; } }
+  html.motion .hero-icon { animation: hero-pop .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > * { animation: hero-rise .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > :nth-child(1) { animation-delay: .06s; }
+  html.motion .hero-inner > div > :nth-child(2) { animation-delay: .14s; }
+  html.motion .hero-inner > div > :nth-child(3) { animation-delay: .22s; }
+  html.motion .hero-inner > div > :nth-child(4) { animation-delay: .3s; }
+  html.motion .hero-inner > div > :nth-child(5) { animation-delay: .38s; }
+  html.motion .hero-inner > div > :nth-child(6) { animation-delay: .46s; }
+
+  /* ---------- Sections ---------- */
+
+  main { padding-bottom: 20px; }
+  section { padding: 46px 0 0; }
+  section > h2 {
+    font-size: clamp(21px, 3.2vw, 27px); font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  section > .sub { font-size: 15.5px; color: var(--ink-dim); margin: 0 0 24px; max-width: 66ch; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 9px; font-weight: 700;
+  }
+
+  .shot {
+    margin: 0; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: #0d1017;
+    box-shadow: 0 18px 40px rgba(15,20,30,.18);
+  }
+  .shot img { display: block; width: 100%; }
+  figcaption {
+    font-size: 13px; color: var(--ink-faint); padding: 10px 14px;
+    background: var(--surface); border-top: 1px solid var(--line);
+  }
+
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch;
+  }
+  .flow .node {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  }
+  .flow .node strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .flow .node span { font-size: 14px; color: var(--ink-dim); }
+  .flow .arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint);
+  }
+  .flow .arrow svg { color: var(--accent); }
+  @media (max-width: 760px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { flex-direction: row; padding: 2px 0; }
+    .flow .arrow svg { transform: rotate(90deg); }
+  }
+
+  .protocol {
+    margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 12px; padding: 18px 22px;
+  }
+  .protocol p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 10px; max-width: 70ch; }
+  .protocol p:last-child { margin-bottom: 0; }
+  .protocol pre {
+    margin: 0 0 12px; padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    background: var(--surface-2); font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+    line-height: 1.65;
+  }
+  .protocol .tag-freq { color: var(--accent-strong); font-weight: 700; }
+  .protocol .tag-dim { color: var(--ink-faint); }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 12px;
+  }
+  .card .ico svg { width: 20px; height: 20px; display: block; }
+  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .card p { font-size: 14.5px; color: var(--ink-dim); margin: 0; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 48px;
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; }
+  td {
+    text-align: left; padding: 12px; border-bottom: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink-dim); vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .faq { display: grid; gap: 10px; }
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px;
+  }
+  details[open] { border-color: var(--line-strong); }
+  summary {
+    cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 600;
+    color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "+";
+    content: "+" / "";
+    flex: 0 0 auto; font-family: var(--font-mono); font-size: 17px;
+    font-weight: 700; color: var(--accent-strong); width: 16px;
+  }
+  details[open] summary::before {
+    content: "\2212";
+    content: "\2212" / "";
+  }
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  details:not([open])::details-content { block-size: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: .25s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+  details p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 16px; max-width: 68ch; }
+
+  .closing {
+    margin-top: 52px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 30px 26px; text-align: center;
+  }
+  .closing h2 { font-size: clamp(20px, 3vw, 25px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .closing p { font-size: 15px; color: var(--ink-dim); margin: 0 auto 20px; max-width: 52ch; }
+  .closing .btn-dl { background: var(--accent); color: #fff; box-shadow: none; }
+  .closing .btn-dl .label .sm { color: rgba(255,255,255,.85); }
+  .closing .btn-dl:hover { background: var(--accent-strong); }
+  :root[data-theme="dark"] .closing .btn-dl { color: #0b121e; }
+  :root[data-theme="dark"] .closing .btn-dl .label .sm { color: rgba(11,18,30,.72); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .closing .btn-dl { color: #0b121e; }
+    :root:not([data-theme="light"]) .closing .btn-dl .label .sm { color: rgba(11,18,30,.72); }
+  }
+  .closing .cta-row { justify-content: center; }
+  .closing .btn-ghost { color: var(--accent-strong); border-color: var(--line-strong); }
+  .closing .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  footer.end {
+    margin-top: 46px; border-top: 1px solid var(--line);
+    padding: 22px 0 60px; font-size: 13.5px; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  footer.end a { color: var(--accent-strong); }
+  footer.end .spacer { flex: 1 1 auto; }
+</style>
+</head>
+<body data-scroll-progress>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="brand">
+        <img src="assets/icon-192.png" alt="" width="26" height="26">
+        PypitATC
+      </span>
+      <span class="spacer"></span>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>EN
+        </button>
+        <button type="button" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="15" fill="#E70011"/><rect y="15" width="60" height="15" fill="#F7F7F7"/></svg>ID
+        </button>
+      </div>
+      <button type="button" class="theme-toggle" aria-label="Dark mode / Mode gelap" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="assets/icon-512.png" width="128" height="128" fetchpriority="high"
+           alt="PypitATC app icon" data-i18n-attr="alt:iconAlt">
+      <div>
+        <h1>PypitATC</h1>
+        <p class="tagline" data-i18n="tagline">Local AI ATC companion for MSFS 2024.</p>
+        <p class="lede" data-i18n="lede">Hold your Push-to-Talk key, speak naturally, and hear crisp VHF radio clearances powered by faster-whisper, Ollama, and Piper TTS—no cloud APIs, no subscriptions, and no FFmpeg required.</p>
+        <ul class="chips">
+          <li data-i18n="chip1">100% local &amp; offline</li>
+          <li data-i18n="chip2">No FFmpeg or API keys</li>
+          <li data-i18n="chip3">Source on GitHub</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn-dl" href="https://github.com/sambanf/pypit-atc/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="#0284c7" d="M2 4.6 10 3.5v7.7H2zM11 3.4 22 2v9.2H11zM2 12.2h8v7.7l-8-1.1zM11 12.2h11V22l-11-1.5z"/>
+            </svg>
+            <span class="label">
+              <span class="sm" data-i18n="dlSm">Download for</span>
+              <span class="lg">Windows</span>
+            </span>
+          </a>
+          <a class="btn-ghost" href="https://github.com/sambanf/pypit-atc">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            <span data-i18n="sourceCta">View on GitHub</span>
+          </a>
+        </div>
+        <p class="note" data-i18n="heroNote">Windows 10 or 11, 64-bit · Smart App Control–friendly portable .zip or .exe installer · requires Python 3.12 &amp; Ollama</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="look">
+      <p class="eyebrow" data-reveal data-i18n="ebLook">The launcher</p>
+      <h2 data-reveal data-i18n="h2Look">One window for status, models and radio settings</h2>
+      <p class="sub" data-reveal data-i18n="subLook">Check live readiness for MSFS 2024, Ollama, your ATC model, Piper voice and Airports DB—and tweak callsign, PTT key, audio devices or Mock Mode even when the sim is closed.</p>
+
+      <figure class="shot" data-reveal="zoom">
+        <img src="assets/launcher.png" width="798" height="687" loading="lazy" decoding="async"
+             alt="PypitATC Launcher showing live status bar for MSFS 2024, Ollama, ATC Model, Voice and Airports DB, plus tabs for General & Sim, Audio, Speech-to-Text, ATC Brain (LLM) and Voice & VHF Radio"
+             data-i18n-attr="alt:shot1Alt">
+        <figcaption data-i18n="shot1Cap">PypitATC Launcher — edits config.json directly, downloads missing models via Setup / Models, and launches live or Mock Mode ATC.</figcaption>
+      </figure>
+    </section>
+
+    <section id="how">
+      <p class="eyebrow" data-reveal data-i18n="ebHow">How it works</p>
+      <h2 data-reveal data-i18n="h2How">In-memory audio pipeline, zero cloud hops</h2>
+      <p class="sub" data-reveal data-i18n="subHow">When you hold Push-to-Talk, PypitATC captures mic PCM in memory, transcribes locally with faster-whisper, pulls live MSFS 2024 SimVars, asks Ollama, and plays Piper TTS through a 300–3400 Hz VHF radio filter.</p>
+
+      <div class="flow">
+        <div class="node" data-reveal><strong data-i18n="n1t">Mic PTT &amp; faster-whisper</strong><span data-i18n="n1b">Captures in-memory PCM via sounddevice and transcribes locally—no FFmpeg.</span></div>
+        <div class="arrow" data-reveal="fade" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-4-4M19 15H5l4 4"/></svg>
+          SimConnect
+        </div>
+        <div class="node" data-reveal><strong data-i18n="n2t">Ollama + Airports DB</strong><span data-i18n="n2b">Live MSFS 2024 telemetry, offline runways &amp; frequencies, FAA/ICAO prompt.</span></div>
+        <div class="arrow" data-reveal="fade" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-4-4M19 15H5l4 4"/></svg>
+          300–3400 Hz
+        </div>
+        <div class="node" data-reveal><strong data-i18n="n3t">Piper TTS + VHF Filter</strong><span data-i18n="n3b">Local voice synthesis shaped with bandpass compression and faint static.</span></div>
+      </div>
+
+      <div class="protocol" data-reveal="load">
+        <pre><code><span class="tag-freq">COM1 119.900 MHz · KSEA Tower · FAA Phraseology</span>
+PILOT  &#8594; <span data-i18n="pc1">"Seattle Tower, November 172 Sierra Papa holding short runway 16L, ready for departure."</span>
+ATC    &#8592; <span data-i18n="pc2">"November 172 Sierra Papa, Seattle Tower, wind 180 at 7, runway 16L, cleared for takeoff."</span>
+<span class="tag-dim">SIMVAR · LAT/LON KSEA · ALT 433 ft · IAS 0 kt · HDG 163° · SQK 1200 · ON_GROUND 1</span></code></pre>
+        <p data-i18n="protoP">SimConnect telemetry is polled only when you press Push-to-Talk, keeping MSFS 2024 overhead near zero while grounding every clearance in your real position, altitude, heading, COM1 frequency and squawk.</p>
+      </div>
+    </section>
+
+    <section id="features">
+      <p class="eyebrow" data-reveal data-i18n="ebFeatures">What it does</p>
+      <h2 data-reveal data-i18n="h2Features">Built for realistic offline flying</h2>
+      <p class="sub" data-reveal data-i18n="subFeatures">Everything from speech recognition to VHF radio static runs locally on Windows—ready for both quick pattern work and cross-country flights.</p>
+
+      <div class="features">
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg></span>
+          <h3 data-i18n="f1t">Cross-aircraft SimConnect</h3>
+          <p data-i18n="f1b">Reads universal core SimVars—position, altitude, airspeed, heading, on-ground, COM1 and squawk—so it works with default and third-party MSFS 2024 aircraft.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <h3 data-i18n="f2t">Authentic VHF radio filter</h3>
+          <p data-i18n="f2b">Applies a real-time 300–3400 Hz bandpass filter, subtle transceiver compression, and adjustable VHF static with scipy so ATC sounds like a real cockpit radio.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>
+          <h3 data-i18n="f3t">FAA &amp; ICAO Ollama brain</h3>
+          <p data-i18n="f3b">Switch between FAA and ICAO phraseology with a sliding memory window (last 8 exchanges by default) using local Ollama models like qwen2.5:1.5b or qwen2.5:3b.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></span>
+          <h3 data-i18n="f4t">No external FFmpeg</h3>
+          <p data-i18n="f4b">Audio stays in-memory PCM from microphone to faster-whisper to Piper TTS (with automatic Windows SAPI5 fallback if Piper's native DLL is blocked).</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg></span>
+          <h3 data-i18n="f5t">Offline worldwide airports</h3>
+          <p data-i18n="f5b">Indexes an offline OurAirports SQLite database during setup so ATC knows nearby airports, runways, and radio frequencies without internet access.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg></span>
+          <h3 data-i18n="f6t">Launcher &amp; Setup Wizard</h3>
+          <p data-i18n="f6b">Guided GUI Setup Wizard installs .venv, Piper voice, Airport DB, Ollama model and shortcuts; the Launcher lets you capture any PTT key and edit config.json visually.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span>
+          <h3 data-i18n="f7t">Offline Mock Mode built in</h3>
+          <p data-i18n="f7b">Test the full voice pipeline with simulated KSEA telemetry right from the Launcher or via run.bat --mock-sim (plus --text-mode if you don't have a mic handy).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <p class="eyebrow" data-reveal data-i18n="ebStart">Getting started</p>
+      <h2 data-reveal data-i18n="h2Start">From download to first radio check</h2>
+      <ol class="steps">
+        <li data-reveal><strong data-i18n="s1t">Download the portable .zip or installer</strong><span data-i18n="s1b">Extract the Smart App Control–friendly Windows .zip (or run the .exe installer) into a permanent folder.</span></li>
+        <li data-reveal><strong data-i18n="s2t">Run install.bat for the Guided Setup Wizard</strong><span data-i18n="s2b">Checks Python 3.12 &amp; Ollama (with one-click winget install), sets your callsign and FAA/ICAO style, downloads Piper voice, Airport DB and Ollama model, and creates shortcuts.</span></li>
+        <li data-reveal><strong data-i18n="s3t">Open the PypitATC Launcher</strong><span data-i18n="s3b">Verify your live status bar, bind your Push-to-Talk key with Capture Key, pick audio devices or enable Mock Mode, then click Launch ATC.</span></li>
+        <li data-reveal><strong data-i18n="s4t">Load into MSFS 2024 and talk</strong><span data-i18n="s4b">Spawn in the cockpit, hold your Push-to-Talk key (right_ctrl by default), and hear realistic VHF radio clearances locally.</span></li>
+      </ol>
+    </section>
+
+    <section id="specs">
+      <p class="eyebrow" data-reveal data-i18n="ebSpecs">At a glance</p>
+      <h2 data-reveal data-i18n="h2Specs">The details</h2>
+      <div class="table-scroll" data-reveal>
+        <table>
+          <tbody>
+            <tr><td data-i18n="sp1k">Platform</td><td data-i18n="sp1v">Windows 10 or Windows 11, 64-bit</td></tr>
+            <tr><td data-i18n="sp2k">Prerequisites</td><td data-i18n="sp2v">Python 3.12 (64-bit) &amp; Ollama (one-click winget install in Setup Wizard)</td></tr>
+            <tr><td data-i18n="sp3k">Downloads</td><td data-i18n="sp3v">Portable .zip (~250 KB, no unsigned .exe, Smart App Control friendly) or Inno Setup .exe installer</td></tr>
+            <tr><td data-i18n="sp4k">Simulator</td><td data-i18n="sp4v">Microsoft Flight Simulator 2024 (SimConnect) + offline KSEA Mock Mode</td></tr>
+            <tr><td data-i18n="sp5k">Local AI stack</td><td>faster-whisper (STT) · Ollama (LLM) · Piper TTS + SAPI5 fallback · scipy VHF filter</td></tr>
+            <tr><td data-i18n="sp6k">Airports &amp; style</td><td data-i18n="sp6v">Offline OurAirports SQLite DB · FAA or ICAO phraseology</td></tr>
+            <tr><td data-i18n="sp7k">Your settings</td><td data-i18n="sp7v">config.json inside the PypitATC folder (editable via Launcher or text editor)</td></tr>
+            <tr><td data-i18n="sp8k">Source</td><td><a href="https://github.com/sambanf/pypit-atc">github.com/sambanf/pypit-atc</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <p class="eyebrow" data-reveal data-i18n="ebFaq">Questions</p>
+      <h2 id="faq-heading" data-reveal data-i18n="h2Faq">Frequently asked</h2>
+      <div class="faq">
+        <details data-reveal>
+          <summary data-i18n="q1">Can I try it without launching MSFS 2024?</summary>
+          <p data-i18n="a1">Yes. Check Enable Mock Mode in the PypitATC Launcher (or run run.bat --mock-sim) to test the full Mic → STT → Ollama → Piper VHF pipeline with simulated telemetry parked at KSEA. Add --text-mode to type calls without a microphone.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q2">Does it work on Windows 11 with Smart App Control enabled?</summary>
+          <p data-i18n="a2">Yes. The portable Windows .zip contains no unsigned .exe files and launches via officially signed pythonw.exe. If Application Control blocks Piper's native DLL, tts.backend: "auto" automatically falls back to Windows' signed SAPI5 voice.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q3">Do I need FFmpeg, an account, or cloud API keys?</summary>
+          <p data-i18n="a3">None of them. Audio stays in-memory PCM using sounddevice, numpy, and scipy. Once your Whisper, Ollama, Piper voice, and Airport DB files are downloaded, PypitATC runs 100% offline.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q4">Which Ollama and Whisper models should I pick?</summary>
+          <p data-i18n="a4">Start with qwen2.5:1.5b for lightweight PCs or qwen2.5:3b / gemma3:4b on stronger hardware, paired with faster-whisper base.en and Piper's en_US-lessac-medium voice. You can also override the model per run with --model.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q5">My Push-to-Talk key doesn't trigger while MSFS 2024 is focused.</summary>
+          <p data-i18n="a5">If MSFS 2024 is running as Administrator, Windows blocks non-elevated apps from receiving global keystrokes. Run MSFS 2024 normally (non-admin) or launch PypitATC from an elevated terminal.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q6">ATC audio is playing on my speakers instead of my headset.</summary>
+          <p data-i18n="a6">Open the Audio tab in the PypitATC Launcher to pick your exact microphone and headset, or run run.bat --list-devices and set input_device and output_device in config.json.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="closing" data-reveal="zoom">
+      <h2 data-i18n="closeH">Clear skies, local voices</h2>
+      <p data-i18n="closeP">Free and open source on GitHub. Download PypitATC, run install.bat, and talk to ATC in MSFS 2024 without paying per minute.</p>
+      <div class="cta-row">
+        <a class="btn-dl" href="https://github.com/sambanf/pypit-atc/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M2 4.6 10 3.5v7.7H2zM11 3.4 22 2v9.2H11zM2 12.2h8v7.7l-8-1.1zM11 12.2h11V22l-11-1.5z"/>
+          </svg>
+          <span class="label">
+            <span class="sm" data-i18n="dlSm">Download for</span>
+            <span class="lg">Windows</span>
+          </span>
+        </a>
+        <a class="btn-ghost" href="https://github.com/sambanf/pypit-atc">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span data-i18n="sourceCta">View on GitHub</span>
+        </a>
+      </div>
+    </div>
+
+    <footer class="end">
+      <span>PypitATC</span>
+      <a href="https://github.com/sambanf/pypit-atc/releases" data-i18n="fReleases">Releases</a>
+      <a href="https://github.com/sambanf/pypit-atc/issues" data-i18n="fIssues">Report an issue</a>
+      <span class="spacer"></span>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+    </footer>
+
+  </div>
+</main>
+
+<script src="../assets/lang.js"></script>
+<script>
+var I18N = {
+  en: {
+    _title: 'PypitATC — Local AI ATC Companion for MSFS 2024',
+    _meta: 'PypitATC is a 100% local, offline AI Air Traffic Control companion for Microsoft Flight Simulator 2024. Powered by faster-whisper, Ollama, Piper TTS, a 300–3400 Hz VHF radio filter, and an offline worldwide airport database — no subscriptions or FFmpeg required.',
+    iconAlt: 'PypitATC app icon',
+    tagline: 'Local AI ATC companion for MSFS 2024.',
+    lede: 'Hold your Push-to-Talk key, speak naturally, and hear crisp VHF radio clearances powered by faster-whisper, Ollama, and Piper TTS—no cloud APIs, no subscriptions, and no FFmpeg required.',
+    chip1: '100% local & offline',
+    chip2: 'No FFmpeg or API keys',
+    chip3: 'Source on GitHub',
+    dlSm: 'Download for',
+    sourceCta: 'View on GitHub',
+    heroNote: 'Windows 10 or 11, 64-bit · Smart App Control–friendly portable .zip or .exe installer · requires Python 3.12 & Ollama',
+
+    ebLook: 'The launcher',
+    h2Look: 'One window for status, models and radio settings',
+    subLook: 'Check live readiness for MSFS 2024, Ollama, your ATC model, Piper voice and Airports DB—and tweak callsign, PTT key, audio devices or Mock Mode even when the sim is closed.',
+    shot1Alt: 'PypitATC Launcher showing live status bar for MSFS 2024, Ollama, ATC Model, Voice and Airports DB, plus tabs for General & Sim, Audio, Speech-to-Text, ATC Brain (LLM) and Voice & VHF Radio',
+    shot1Cap: 'PypitATC Launcher — edits config.json directly, downloads missing models via Setup / Models, and launches live or Mock Mode ATC.',
+
+    ebHow: 'How it works',
+    h2How: 'In-memory audio pipeline, zero cloud hops',
+    subHow: 'When you hold Push-to-Talk, PypitATC captures mic PCM in memory, transcribes locally with faster-whisper, pulls live MSFS 2024 SimVars, asks Ollama, and plays Piper TTS through a 300–3400 Hz VHF radio filter.',
+    n1t: 'Mic PTT & faster-whisper',
+    n1b: 'Captures in-memory PCM via sounddevice and transcribes locally—no FFmpeg.',
+    n2t: 'Ollama + Airports DB',
+    n2b: 'Live MSFS 2024 telemetry, offline runways & frequencies, FAA/ICAO prompt.',
+    n3t: 'Piper TTS + VHF Filter',
+    n3b: 'Local voice synthesis shaped with bandpass compression and faint static.',
+    pc1: '"Seattle Tower, November 172 Sierra Papa holding short runway 16L, ready for departure."',
+    pc2: '"November 172 Sierra Papa, Seattle Tower, wind 180 at 7, runway 16L, cleared for takeoff."',
+    protoP: 'SimConnect telemetry is polled only when you press Push-to-Talk, keeping MSFS 2024 overhead near zero while grounding every clearance in your real position, altitude, heading, COM1 frequency and squawk.',
+
+    ebFeatures: 'What it does',
+    h2Features: 'Built for realistic offline flying',
+    subFeatures: 'Everything from speech recognition to VHF radio static runs locally on Windows—ready for both quick pattern work and cross-country flights.',
+    f1t: 'Cross-aircraft SimConnect',
+    f1b: 'Reads universal core SimVars—position, altitude, airspeed, heading, on-ground, COM1 and squawk—so it works with default and third-party MSFS 2024 aircraft.',
+    f2t: 'Authentic VHF radio filter',
+    f2b: 'Applies a real-time 300–3400 Hz bandpass filter, subtle transceiver compression, and adjustable VHF static with scipy so ATC sounds like a real cockpit radio.',
+    f3t: 'FAA & ICAO Ollama brain',
+    f3b: 'Switch between FAA and ICAO phraseology with a sliding memory window (last 8 exchanges by default) using local Ollama models like qwen2.5:1.5b or qwen2.5:3b.',
+    f4t: 'No external FFmpeg',
+    f4b: 'Audio stays in-memory PCM from microphone to faster-whisper to Piper TTS (with automatic Windows SAPI5 fallback if Piper\'s native DLL is blocked).',
+    f5t: 'Offline worldwide airports',
+    f5b: 'Indexes an offline OurAirports SQLite database during setup so ATC knows nearby airports, runways, and radio frequencies without internet access.',
+    f6t: 'Launcher & Setup Wizard',
+    f6b: 'Guided GUI Setup Wizard installs .venv, Piper voice, Airport DB, Ollama model and shortcuts; the Launcher lets you capture any PTT key and edit config.json visually.',
+    f7t: 'Offline Mock Mode built in',
+    f7b: 'Test the full voice pipeline with simulated KSEA telemetry right from the Launcher or via run.bat --mock-sim (plus --text-mode if you don\'t have a mic handy).',
+
+    ebStart: 'Getting started',
+    h2Start: 'From download to first radio check',
+    s1t: 'Download the portable .zip or installer',
+    s1b: 'Extract the Smart App Control–friendly Windows .zip (or run the .exe installer) into a permanent folder.',
+    s2t: 'Run install.bat for the Guided Setup Wizard',
+    s2b: 'Checks Python 3.12 & Ollama (with one-click winget install), sets your callsign and FAA/ICAO style, downloads Piper voice, Airport DB and Ollama model, and creates shortcuts.',
+    s3t: 'Open the PypitATC Launcher',
+    s3b: 'Verify your live status bar, bind your Push-to-Talk key with Capture Key, pick audio devices or enable Mock Mode, then click Launch ATC.',
+    s4t: 'Load into MSFS 2024 and talk',
+    s4b: 'Spawn in the cockpit, hold your Push-to-Talk key (right_ctrl by default), and hear realistic VHF radio clearances locally.',
+
+    ebSpecs: 'At a glance',
+    h2Specs: 'The details',
+    sp1k: 'Platform',
+    sp1v: 'Windows 10 or Windows 11, 64-bit',
+    sp2k: 'Prerequisites',
+    sp2v: 'Python 3.12 (64-bit) & Ollama (one-click winget install in Setup Wizard)',
+    sp3k: 'Downloads',
+    sp3v: 'Portable .zip (~250 KB, no unsigned .exe, Smart App Control friendly) or Inno Setup .exe installer',
+    sp4k: 'Simulator',
+    sp4v: 'Microsoft Flight Simulator 2024 (SimConnect) + offline KSEA Mock Mode',
+    sp5k: 'Local AI stack',
+    sp6k: 'Airports & style',
+    sp6v: 'Offline OurAirports SQLite DB · FAA or ICAO phraseology',
+    sp7k: 'Your settings',
+    sp7v: 'config.json inside the PypitATC folder (editable via Launcher or text editor)',
+    sp8k: 'Source',
+
+    ebFaq: 'Questions',
+    h2Faq: 'Frequently asked',
+    q1: 'Can I try it without launching MSFS 2024?',
+    a1: 'Yes. Check Enable Mock Mode in the PypitATC Launcher (or run run.bat --mock-sim) to test the full Mic → STT → Ollama → Piper VHF pipeline with simulated telemetry parked at KSEA. Add --text-mode to type calls without a microphone.',
+    q2: 'Does it work on Windows 11 with Smart App Control enabled?',
+    a2: 'Yes. The portable Windows .zip contains no unsigned .exe files and launches via officially signed pythonw.exe. If Application Control blocks Piper\'s native DLL, tts.backend: "auto" automatically falls back to Windows\' signed SAPI5 voice.',
+    q3: 'Do I need FFmpeg, an account, or cloud API keys?',
+    a3: 'None of them. Audio stays in-memory PCM using sounddevice, numpy, and scipy. Once your Whisper, Ollama, Piper voice, and Airport DB files are downloaded, PypitATC runs 100% offline.',
+    q4: 'Which Ollama and Whisper models should I pick?',
+    a4: 'Start with qwen2.5:1.5b for lightweight PCs or qwen2.5:3b / gemma3:4b on stronger hardware, paired with faster-whisper base.en and Piper\'s en_US-lessac-medium voice. You can also override the model per run with --model.',
+    q5: 'My Push-to-Talk key doesn\'t trigger while MSFS 2024 is focused.',
+    a5: 'If MSFS 2024 is running as Administrator, Windows blocks non-elevated apps from receiving global keystrokes. Run MSFS 2024 normally (non-admin) or launch PypitATC from an elevated terminal.',
+    q6: 'ATC audio is playing on my speakers instead of my headset.',
+    a6: 'Open the Audio tab in the PypitATC Launcher to pick your exact microphone and headset, or run run.bat --list-devices and set input_device and output_device in config.json.',
+
+    closeH: 'Clear skies, local voices',
+    closeP: 'Free and open source on GitHub. Download PypitATC, run install.bat, and talk to ATC in MSFS 2024 without paying per minute.',
+    fReleases: 'Releases',
+    fIssues: 'Report an issue',
+    fBy: 'Made by Samba Nugraha'
+  },
+
+  id: {
+    _title: 'PypitATC — Pendamping ATC AI Lokal untuk MSFS 2024',
+    _meta: 'PypitATC adalah pendamping Air Traffic Control (ATC) AI 100% lokal dan offline untuk Microsoft Flight Simulator 2024. Menggunakan faster-whisper, Ollama, Piper TTS, filter radio VHF 300–3400 Hz, dan database bandara dunia offline — tanpa langganan atau FFmpeg.',
+    iconAlt: 'Ikon aplikasi PypitATC',
+    tagline: 'Pendamping ATC AI lokal untuk MSFS 2024.',
+    lede: 'Tahan tombol Push-to-Talk, bicara secara alami, dan dengar instruksi radio VHF yang jernih dengan faster-whisper, Ollama, dan Piper TTS—tanpa API cloud, tanpa langganan, dan tanpa FFmpeg.',
+    chip1: '100% lokal & offline',
+    chip2: 'Tanpa FFmpeg & API key',
+    chip3: 'Kode sumber di GitHub',
+    dlSm: 'Unduh untuk',
+    sourceCta: 'Lihat di GitHub',
+    heroNote: 'Windows 10 atau 11, 64-bit · .zip portabel ramah Smart App Control atau installer .exe · perlu Python 3.12 & Ollama',
+
+    ebLook: 'Launcher',
+    h2Look: 'Satu jendela untuk status, model, dan pengaturan radio',
+    subLook: 'Pantau kesiapan MSFS 2024, Ollama, model ATC, suara Piper, dan Airports DB—serta atur callsign, tombol PTT, perangkat audio, atau Mock Mode bahkan saat simulator tidak berjalan.',
+    shot1Alt: 'PypitATC Launcher menampilkan bilah status untuk MSFS 2024, Ollama, ATC Model, Voice, dan Airports DB, beserta tab General & Sim, Audio, Speech-to-Text, ATC Brain (LLM), dan Voice & VHF Radio',
+    shot1Cap: 'PypitATC Launcher — mengedit config.json secara langsung, mengunduh model yang kurang lewat Setup / Models, dan menjalankan ATC live atau Mock Mode.',
+
+    ebHow: 'Cara kerja',
+    h2How: 'Alur audio di memori, tanpa singgah ke cloud',
+    subHow: 'Saat Anda menahan Push-to-Talk, PypitATC merekam PCM mikrofon di memori, menyalin suara secara lokal dengan faster-whisper, membaca SimVars MSFS 2024, bertanya ke Ollama, lalu memutar Piper TTS lewat filter radio VHF 300–3400 Hz.',
+    n1t: 'Mikrofon PTT & faster-whisper',
+    n1b: 'Merekam PCM di memori lewat sounddevice dan menyalinnya secara lokal—tanpa FFmpeg.',
+    n2t: 'Ollama + Airports DB',
+    n2b: 'Telemetri MSFS 2024 langsung, landasan & frekuensi offline, prompt FAA/ICAO.',
+    n3t: 'Piper TTS + Filter VHF',
+    n3b: 'Sintesis suara lokal dengan kompresi bandpass dan desis statis tipis.',
+    pc1: '"Seattle Tower, November 172 Sierra Papa holding short runway 16L, ready for departure."',
+    pc2: '"November 172 Sierra Papa, Seattle Tower, wind 180 at 7, runway 16L, cleared for takeoff."',
+    protoP: 'Telemetri SimConnect hanya diambil saat tombol Push-to-Talk ditekan, menjaga beban MSFS 2024 tetap minimal sembari mendasarkan tiap izin pada posisi, ketinggian, heading, frekuensi COM1, dan squawk asli Anda.',
+
+    ebFeatures: 'Apa yang bisa dilakukan',
+    h2Features: 'Dibuat untuk penerbangan offline yang realistis',
+    subFeatures: 'Semuanya mulai dari pengenalan suara hingga efek statis radio VHF berjalan lokal di Windows—siap untuk latihan pattern maupun penerbangan jarak jauh.',
+    f1t: 'SimConnect lintas pesawat',
+    f1b: 'Membaca SimVars inti universal—posisi, ketinggian, airspeed, heading, on-ground, COM1, dan squawk—sehingga cocok untuk pesawat bawaan maupun pihak ketiga di MSFS 2024.',
+    f2t: 'Filter radio VHF autentik',
+    f2b: 'Menerapkan filter bandpass 300–3400 Hz real-time, kompresi transceiver halus, dan statis VHF yang bisa diatur dengan scipy agar ATC terdengar seperti radio kokpit sungguhan.',
+    f3t: 'Otak Ollama FAA & ICAO',
+    f3b: 'Pilih fraseologi FAA atau ICAO dengan memori percakapan bergeser (8 pertukaran terakhir secara default) memakai model Ollama lokal seperti qwen2.5:1.5b atau qwen2.5:3b.',
+    f4t: 'Tanpa FFmpeg eksternal',
+    f4b: 'Audio tetap berupa PCM di memori dari mikrofon ke faster-whisper hingga Piper TTS (dengan fallback otomatis ke Windows SAPI5 jika DLL native Piper diblokir).',
+    f5t: 'Database bandara dunia offline',
+    f5b: 'Mengindeks database SQLite OurAirports secara offline saat pemasangan agar ATC mengetahui bandara terdekat, landasan, dan frekuensi radio tanpa internet.',
+    f6t: 'Launcher & Setup Wizard',
+    f6b: 'Setup Wizard GUI memasang .venv, suara Piper, Airport DB, model Ollama, dan pintasan; Launcher memudahkan Anda merekam tombol PTT dan mengedit config.json secara visual.',
+    f7t: 'Mock Mode offline bawaan',
+    f7b: 'Uji seluruh alur suara dengan telemetri simulasi KSEA langsung dari Launcher atau lewat run.bat --mock-sim (plus --text-mode bila tanpa mikrofon).',
+
+    ebStart: 'Mulai',
+    h2Start: 'Dari unduhan sampai radio check pertama',
+    s1t: 'Unduh .zip portabel atau installer',
+    s1b: 'Ekstrak .zip Windows yang ramah Smart App Control (atau jalankan installer .exe) ke folder permanen.',
+    s2t: 'Jalankan install.bat untuk Setup Wizard',
+    s2b: 'Memeriksa Python 3.12 & Ollama (dengan pemasangan winget satu klik), mengatur callsign dan gaya FAA/ICAO, mengunduh suara Piper, Airport DB, model Ollama, serta membuat pintasan.',
+    s3t: 'Buka PypitATC Launcher',
+    s3b: 'Pastikan bilah status siap, atur tombol Push-to-Talk dengan Capture Key, pilih perangkat audio atau aktifkan Mock Mode, lalu klik Launch ATC.',
+    s4t: 'Masuk ke MSFS 2024 dan bicara',
+    s4b: 'Masuk ke kokpit, tahan tombol Push-to-Talk (bawaan right_ctrl), dan dengar instruksi radio VHF secara lokal.',
+
+    ebSpecs: 'Ringkasan',
+    h2Specs: 'Detailnya',
+    sp1k: 'Platform',
+    sp1v: 'Windows 10 atau Windows 11, 64-bit',
+    sp2k: 'Prasyarat',
+    sp2v: 'Python 3.12 (64-bit) & Ollama (tersedia pemasangan winget satu klik di Setup Wizard)',
+    sp3k: 'Unduhan',
+    sp3v: '.zip portabel (~250 KB, tanpa .exe tak bertanda tangan, ramah Smart App Control) atau installer Inno Setup .exe',
+    sp4k: 'Simulator',
+    sp4v: 'Microsoft Flight Simulator 2024 (SimConnect) + Mock Mode KSEA offline',
+    sp5k: 'Stack AI lokal',
+    sp6k: 'Bandara & gaya',
+    sp6v: 'Database SQLite OurAirports offline · Fraseologi FAA atau ICAO',
+    sp7k: 'Pengaturan Anda',
+    sp7v: 'config.json di folder PypitATC (bisa diedit lewat Launcher atau editor teks)',
+    sp8k: 'Kode sumber',
+
+    ebFaq: 'Pertanyaan',
+    h2Faq: 'Sering ditanyakan',
+    q1: 'Bisakah saya mencobanya tanpa membuka MSFS 2024?',
+    a1: 'Bisa. Centang Enable Mock Mode di PypitATC Launcher (atau jalankan run.bat --mock-sim) untuk menguji alur penuh Mic → STT → Ollama → Piper VHF dengan telemetri simulasi di KSEA. Tambahkan --text-mode untuk mengetik tanpa mikrofon.',
+    q2: 'Apakah berjalan di Windows 11 dengan Smart App Control aktif?',
+    a2: 'Ya. File .zip Windows portabel tidak memuat .exe tak bertanda tangan dan berjalan melalui pythonw.exe bertanda tangan resmi. Jika Application Control memblokir DLL native Piper, tts.backend: "auto" otomatis beralih ke suara Windows SAPI5 resmi.',
+    q3: 'Apakah saya perlu FFmpeg, akun, atau API key cloud?',
+    a3: 'Tidak perlu. Audio diproses sebagai PCM di memori memakai sounddevice, numpy, dan scipy. Setelah model Whisper, Ollama, suara Piper, dan Airport DB terunduh, PypitATC berjalan 100% offline.',
+    q4: 'Model Ollama dan Whisper apa yang disarankan?',
+    a4: 'Mulai dengan qwen2.5:1.5b untuk PC ringan atau qwen2.5:3b / gemma3:4b untuk perangkat lebih kuat, dipadukan dengan faster-whisper base.en dan suara Piper en_US-lessac-medium. Anda juga bisa mengganti model per sesi dengan --model.',
+    q5: 'Tombol Push-to-Talk tidak merespons saat MSFS 2024 aktif.',
+    a5: 'Jika MSFS 2024 dijalankan sebagai Administrator, Windows memblokir aplikasi biasa agar tidak membaca tombol global. Jalankan MSFS 2024 secara normal (non-admin) atau buka PypitATC dari terminal elevated.',
+    q6: 'Suara ATC keluar di speaker, bukan di headset.',
+    a6: 'Buka tab Audio di PypitATC Launcher untuk memilih mikrofon dan headset Anda, atau jalankan run.bat --list-devices lalu atur input_device dan output_device di config.json.',
+
+    closeH: 'Langit cerah, suara lokal',
+    closeP: 'Gratis dan sumber terbuka di GitHub. Unduh PypitATC, jalankan install.bat, dan bicara dengan ATC di MSFS 2024 tanpa bayar per menit.',
+    fReleases: 'Rilis',
+    fIssues: 'Laporkan masalah',
+    fBy: 'Dibuat oleh Samba Nugraha'
+  }
+};
+SiteLang.init(I18N);
+</script>
+</body>
+</html>
