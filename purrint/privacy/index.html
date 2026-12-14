@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Purrint — Privacy Policy</title>
+<link rel="icon" href="../assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/purrint/privacy/">
+<script src="../../assets/theme.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f7f6;
+    --surface: #ffffff;
+    --surface-2: #e7f0ee;
+    --surface-3: #d6e4e1;
+    --ink: #10201e;
+    --ink-dim: #445956;
+    --ink-faint: #6f8480;
+    --line: #d2dfdc;
+    --line-strong: #aec4bf;
+    --accent: #1f6f66;
+    --accent-strong: #15564f;
+    --accent-soft: #e4f6f3;
+    --ok: #1f6f66;
+    --ok-soft: #e4f6f3;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1716; --surface: #162220; --surface-2: #1e2e2b; --surface-3: #273b38;
+      --ink: #f2f7f6; --ink-dim: #acc4bf; --ink-faint: #78938e;
+      --line: #263936; --line-strong: #39544f;
+      --accent: #7fd3c7; --accent-strong: #a7f2e6; --accent-soft: #173330;
+      --ok: #7fd3c7; --ok-soft: #132c29;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f1716; --surface: #162220; --surface-2: #1e2e2b; --surface-3: #273b38;
+    --ink: #f2f7f6; --ink-dim: #acc4bf; --ink-faint: #78938e;
+    --line: #263936; --line-strong: #39544f;
+    --accent: #7fd3c7; --accent-strong: #a7f2e6; --accent-soft: #173330;
+    --ok: #7fd3c7; --ok-soft: #132c29;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 22px 90px; }
+
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 22px; }
+  header.hero .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 10px;
+  }
+  header.hero h1 {
+    font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.015em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  header.hero p { color: var(--ink-dim); margin: 0; max-width: 64ch; font-size: 15px; }
+  header.hero p.dates {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); margin-top: 14px;
+  }
+
+  header.hero .backlink {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
+    text-decoration: none; margin: 0 0 12px;
+  }
+  header.hero .backlink:hover { color: var(--accent-strong); }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--ok-soft); border: 1px solid var(--line);
+    border-left: 3px solid var(--ok);
+    border-radius: 8px; padding: 14px 16px; margin: 0 0 34px;
+  }
+  .callout .mark { color: var(--ok); font-size: 14px; line-height: 1.6; }
+  .callout p { margin: 0; font-size: 14px; color: var(--ink); max-width: 68ch; }
+
+  section { margin-bottom: 34px; }
+  section > h2 {
+    font-size: 13px; font-family: var(--font-mono); font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  section p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 72ch; }
+  section p strong { color: var(--ink); }
+  section ul { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+  section li { font-size: 15px; color: var(--ink-dim); margin-bottom: 8px; }
+  section li strong { color: var(--ink); }
+
+  code {
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--surface-2); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .table-scroll { overflow-x: auto; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--ink-dim); vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-faint); font-weight: 700;
+  }
+  td:first-child { color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+
+  footer.end {
+    margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-faint);
+  }
+  footer.end a { color: var(--accent-strong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <a class="backlink" href="../">&larr; Purrint</a>
+    <p class="eyebrow">Privacy Policy</p>
+    <h1>Purrint Privacy Policy</h1>
+    <p>Purrint is an offline Android app for printing text, images and QR codes to ESC/POS thermal
+      receipt printers over Bluetooth or USB. Everything you print stays on your device and goes
+      only to your printer.</p>
+    <p class="dates">Effective 14 December 2026 &nbsp;&middot;&nbsp; Last updated 14 December 2026</p>
+  </header>
+
+  <div class="callout">
+    <span class="mark" aria-hidden="true">&#9679;</span>
+    <p><strong>The short version.</strong> Purrint collects nothing, transmits nothing over the
+      internet and contains no analytics, advertising or tracking. It has no user accounts, no
+      server and does not declare Android's internet permission. Your text, photos, QR codes and
+      print history never leave your phone except when sent directly to your thermal printer.</p>
+  </div>
+
+  <section>
+    <h2>Who This Policy Covers</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>App</td><td>Purrint</td></tr>
+        <tr><td>Package</td><td>id.my.blankpoof.purrint</td></tr>
+        <tr><td>Developer</td><td>Samba Nugraha</td></tr>
+      </table>
+    </div>
+    <p>This policy covers the Purrint Android application distributed through Google Play. It does
+      not cover any other app or service.</p>
+  </section>
+
+  <section>
+    <h2>What We Collect</h2>
+    <p><strong>Nothing.</strong> Purrint has no servers, no accounts and no sign-in. We &mdash; the
+      developer &mdash; receive no printed text, no images, no QR content, no printer addresses, no
+      usage statistics, no crash reports and no device identifiers. There is no data for us to sell,
+      share or lose, because none of it ever reaches us.</p>
+    <p>The app does not declare the <code>INTERNET</code> permission in its Android manifest.
+      Android enforces this at the operating-system level: an app without that permission cannot
+      open a network connection, so there is no route by which your data could be uploaded, whether
+      intentionally or by accident.</p>
+  </section>
+
+  <section>
+    <h2>What Stays on Your Device</h2>
+    <p>Purrint stores a small amount of data in private app storage on your phone so it remembers
+      your setup and lets you reprint easily:</p>
+    <ul>
+      <li><strong>Printer settings</strong> &mdash; your selected connection type (Bluetooth or
+        USB), saved printer identifier and paper width (58mm or 80mm), stored in private
+        <code>SharedPreferences</code>.</li>
+      <li><strong>Print history</strong> &mdash; up to 50 recent successful prints (text, styling,
+        QR content and print options) stored in private <code>SharedPreferences</code>, along with
+        deduplicated PNG copies of printed source images in private app storage. Unused image files
+        are deleted automatically when you remove an entry, clear history or when an entry falls
+        past the 50-item limit.</li>
+    </ul>
+    <p>If Android's system Auto Backup is enabled on your device, Android may include app data in
+      your own Google account backup under Android's backup settings; we never have access to it.</p>
+  </section>
+
+  <section>
+    <h2>Permissions and Why They Exist</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Permission</th><th>What it is used for</th></tr>
+        <tr>
+          <td>Bluetooth</td>
+          <td><code>BLUETOOTH_CONNECT</code> on Android 12+ (and legacy <code>BLUETOOTH</code> /
+            <code>BLUETOOTH_ADMIN</code> capped at Android 11) is used solely to list thermal
+            printers you have already paired in Android's Bluetooth settings and send ESC/POS print
+            jobs over SPP. Purrint never requests <code>BLUETOOTH_SCAN</code> and never asks for
+            Location permission.</td>
+        </tr>
+        <tr>
+          <td>USB (OTG)</td>
+          <td>When you connect a thermal printer by USB OTG cable, Android asks for per-device USB
+            access so Purrint can send print data over the USB bulk endpoint.</td>
+        </tr>
+      </table>
+    </div>
+    <p>Purrint asks for no internet, no location, no camera, no microphone, no contacts and no
+      broad storage permission. Images are chosen through Android's system Photo Picker or shared
+      directly via Android's Share menu, so Purrint only sees the exact image you select.</p>
+  </section>
+
+  <section>
+    <h2>Third Parties</h2>
+    <p>Purrint contains no advertising networks, no analytics providers and no crash-reporting
+      services. Every library it uses (including local QR code generation) runs completely offline
+      on your device.</p>
+    <p>Google Play handles distribution, and Google collects its own installation and device
+      statistics as part of running the store. That is covered by Google's privacy policy, not by
+      this one, and we see only anonymous aggregate figures in the Play Console.</p>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>Purrint is a general-purpose utility app and is not directed at children. It collects no
+      information from anyone, of any age, and shows no advertising.</p>
+  </section>
+
+  <section>
+    <h2>Your Data and Your Rights</h2>
+    <p>Because Purrint collects no data on any server, there is no account to close and no remote
+      record to request, correct or erase. You can delete individual items or clear all print
+      history inside the app, revoke Bluetooth or USB permissions in Android's app settings, or
+      uninstall the app to remove all local data completely.</p>
+  </section>
+
+  <section>
+    <h2>Changes to This Policy</h2>
+    <p>If a future version of Purrint adds a feature that transmits data anywhere, this policy will
+      be updated to describe exactly what is sent and why, and the change will be published here
+      before that version is released. The date at the top of this page shows when it was last
+      revised.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy, or about how Purrint handles your data, can be sent through the
+      developer contact on the app's
+      <a href="https://play.google.com/store/apps/details?id=id.my.blankpoof.purrint">Google Play listing</a>.</p>
+  </section>
+
+  <footer class="end">
+    <a href="../">Purrint</a> &nbsp;&middot;&nbsp; Privacy Policy &nbsp;&middot;&nbsp; 14 December 2026
+  </footer>
+</div>
+</body>
+</html>

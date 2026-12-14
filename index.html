@@ -541,11 +541,14 @@
     .platform-logo { flex: none; width: 15px; height: 15px; }
     .logo-android { color: #3ddc84; }
     .logo-windows { color: #0078d4; }
+    .logo-web { color: #dc2626; }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .logo-windows { color: #4cc2ff; }
+      :root:not([data-theme="light"]) .logo-web { color: #f87171; }
     }
     :root[data-theme="dark"] .logo-windows { color: #4cc2ff; }
+    :root[data-theme="dark"] .logo-web { color: #f87171; }
 
     .app-card h3 {
       margin: 0.35rem 0 0;
@@ -1170,6 +1173,16 @@
             <span class="card-cta" aria-hidden="true"><span data-i18n="openApp">View app</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
 
+          <li class="app-card" data-reveal="load" style="--brand: #248f82">
+            <div class="app-top">
+              <img class="app-icon" src="purrint/assets/icon-192.png" alt="" width="60" height="60" decoding="async">
+              <span class="platform"><svg class="platform-logo logo-android" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2 18a10 10 0 0 1 20 0zM8.2 12.65a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3zM15.8 12.65a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3z"/><path d="M7 10.2 5.2 6.9M17 10.2l1.8-3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Android</span>
+            </div>
+            <h3><a href="purrint/">Purrint</a></h3>
+            <p data-i18n="appPurrintDesc">Offline thermal receipt printer for text, images and QR codes.</p>
+            <span class="card-cta" aria-hidden="true"><span data-i18n="openApp">View app</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </li>
+
           <li class="app-card" data-reveal="load" style="--brand: #38b6f5">
             <div class="app-top">
               <img class="app-icon" src="qoaladeck/assets/icon-192.png" alt="" width="60" height="60" decoding="async">
@@ -1187,6 +1200,16 @@
             </div>
             <h3><a href="pypitatc/">PypitATC</a></h3>
             <p data-i18n="appPypitATCDesc">Local AI voice ATC companion for MSFS 2024.</p>
+            <span class="card-cta" aria-hidden="true"><span data-i18n="openApp">View app</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </li>
+
+          <li class="app-card" data-reveal="load" style="--brand: #dc2626">
+            <div class="app-top">
+              <img class="app-icon" src="pitapatbdo/assets/icon-192.png" alt="" width="60" height="60" decoding="async">
+              <span class="platform"><svg class="platform-logo logo-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>Web Application</span>
+            </div>
+            <h3><a href="pitapatbdo/">Pit-A-Pat Checklist BDO</a></h3>
+            <p data-i18n="appPitAPatBDODesc">Universal Black Desert Online crafting checklist for bdolytics.com recipes.</p>
             <span class="card-cta" aria-hidden="true"><span data-i18n="openApp">View app</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
 
@@ -1623,8 +1646,10 @@
           appKaskucingDesc: 'Offline cash book. See where your money goes.',
           appKetikDesc: 'Private offline keyboard for English and Indonesian.',
           appSensorFoxDesc: 'Offline sensor toolkit and hardware meters.',
+          appPurrintDesc: 'Offline thermal receipt printer for text, images and QR codes.',
           appQoalaDeckDesc: 'Real volume knobs for Windows, powered by an ESP32.',
           appPypitATCDesc: 'Local AI voice ATC companion for MSFS 2024.',
+          appPitAPatBDODesc: 'Universal Black Desert Online crafting checklist for bdolytics.com recipes.',
           openApp: 'View app',
 
           toolsKicker: '02 — Tools',
@@ -1720,8 +1745,10 @@
           appKaskucingDesc: 'Buku kas offline. Lihat ke mana uang Anda pergi.',
           appKetikDesc: 'Keyboard offline yang privat untuk bahasa Inggris dan Indonesia.',
           appSensorFoxDesc: 'Kit sensor dan alat ukur perangkat keras offline.',
+          appPurrintDesc: 'Cetak teks, gambar, dan kode QR ke printer termal secara offline.',
           appQoalaDeckDesc: 'Knob volume sungguhan untuk Windows, dengan ESP32.',
           appPypitATCDesc: 'Pendamping ATC suara AI lokal untuk MSFS 2024.',
+          appPitAPatBDODesc: 'Checklist crafting universal Black Desert Online untuk resep bdolytics.com.',
           openApp: 'Lihat aplikasi',
 
           toolsKicker: '02 — Alat',

@@ -28,8 +28,10 @@ Personal site and simple tools, served by [GitHub Pages](https://pages.github.co
 - **`/kaskucing/`** — Kaskucing app site: homepage ([kaskucing/index.html](kaskucing/index.html)) and privacy policy ([kaskucing/privacy/index.html](kaskucing/privacy/index.html))
 - **`/ketik/`** — Ketik Keyboard app site: homepage ([ketik/index.html](ketik/index.html)) and privacy policy ([ketik/privacy/index.html](ketik/privacy/index.html))
 - **`/sensorfox/`** — SensorFox app site: homepage ([sensorfox/index.html](sensorfox/index.html)) and privacy policy ([sensorfox/privacy/index.html](sensorfox/privacy/index.html))
+- **`/purrint/`** — Purrint app site: homepage ([purrint/index.html](purrint/index.html)) and privacy policy ([purrint/privacy/index.html](purrint/privacy/index.html))
 - **`/qoaladeck/`** — QoalaDeck, a Windows app for an ESP32 volume controller ([qoaladeck/index.html](qoaladeck/index.html))
 - **`/pypitatc/`** — PypitATC, a local AI ATC companion for MSFS 2024 ([pypitatc/index.html](pypitatc/index.html))
+- **`/pitapatbdo/`** — Pit-A-Pat Checklist BDO, a universal Black Desert Online crafting checklist ([pitapatbdo/index.html](pitapatbdo/index.html))
 - **`/assets/style.css`** — shared design tokens, base styles and the tool-page header, used by every tool page
 - **`/assets/motion.js`** — shared scroll animations (reveal on scroll, parallax, reading-progress bar); see [Motion](#motion)
 - **`/assets/lang.js`** — shared English/Indonesian language switcher

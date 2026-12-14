@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pit-A-Pat Checklist BDO — Universal Black Desert Online Crafting Checklist</title>
+<meta name="description" content="Pit-A-Pat Checklist BDO is a universal Black Desert Online crafting checklist for all ~990 bdolytics.com recipes. Includes Raw Materials, Bottom-Up Steps, Full Recipe Tree with Buy/Craft overrides, localStorage persistence, and Docker deployment.">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/pitapatbdo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pit-A-Pat Checklist BDO — Universal BDO Crafting Checklist">
+<meta property="og:description" content="Universal Black Desert Online crafting checklist for ~990 bdolytics.com recipes: Raw Materials, Bottom-Up Steps, and Full Recipe Tree with dynamic Buy/Craft overrides.">
+<meta property="og:url" content="https://sambanf.github.io/pitapatbdo/">
+<meta property="og:image" content="https://sambanf.github.io/pitapatbdo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/theme.js"></script>
+<script src="../assets/motion.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf6f5;
+    --surface: #ffffff;
+    --surface-2: #f4ecea;
+    --surface-3: #e9dcda;
+    --ink: #1e1315;
+    --ink-dim: #574347;
+    --ink-faint: #846d72;
+    --line: #e4d4d1;
+    --line-strong: #c9b0ab;
+    --accent: #dc2626;
+    --accent-strong: #b91c1c;
+    --accent-soft: #fee2e2;
+    --gold: #d97706;
+    --brand-deep: #140b0e;
+    --brand-mid: #3a1118;
+    --brand-glow: #fbbf24;
+    --hero-ink: #ffffff;
+    --hero-ink-dim: #e5cfd3;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    accent-color: var(--accent);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0f14; --surface: #151821; --surface-2: #1c202c; --surface-3: #252a38;
+      --ink: #f3ecee; --ink-dim: #b4a5aa; --ink-faint: #7f7176;
+      --line: #282c3a; --line-strong: #3d4254;
+      --accent: #f87171; --accent-strong: #fca5a5; --accent-soft: #33161b;
+      --gold: #fbbf24;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d0f14; --surface: #151821; --surface-2: #1c202c; --surface-3: #252a38;
+    --ink: #f3ecee; --ink-dim: #b4a5aa; --ink-faint: #7f7176;
+    --line: #282c3a; --line-strong: #3d4254;
+    --accent: #f87171; --accent-strong: #fca5a5; --accent-soft: #33161b;
+    --gold: #fbbf24;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--accent-strong); }
+  code { font-family: var(--font-mono); font-size: .88em; }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--hero-ink);
+  }
+  .topbar .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; background: #fff; }
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .lang-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12);
+  }
+  .lang-toggle button {
+    display: inline-flex; align-items: center; gap: .4rem;
+    border: 0; background: transparent; color: var(--hero-ink-dim);
+    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
+    padding: .3rem .7rem; border-radius: 999px; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .lang-toggle button:hover { color: #fff; }
+  .lang-toggle button[aria-pressed="true"] { background: #fff; color: var(--brand-deep); }
+  .lang-toggle .flag {
+    display: block; width: 20px; height: 10px; border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.15rem; height: 2.15rem; padding: 0;
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    background: rgba(255,255,255,.12); color: var(--hero-ink-dim); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+  .theme-toggle svg { display: block; }
+  .theme-toggle .icon-sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, var(--brand-mid) 0%, #230c12 52%, var(--brand-deep) 100%);
+    color: var(--hero-ink);
+  }
+  .hero::after {
+    content: ""; position: absolute; pointer-events: none;
+    width: 540px; height: 540px; top: -240px; right: -140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(220,38,38,.42), transparent 68%);
+  }
+  .hero::before {
+    content: ""; position: absolute; pointer-events: none;
+    width: 440px; height: 440px; bottom: -260px; left: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,158,11,.24), transparent 68%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 128px 1fr; gap: 26px;
+    align-items: start; padding: 34px 0 46px;
+  }
+  .hero-icon {
+    width: 128px; height: 128px; border-radius: 28px; display: block;
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.2);
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5.8vw, 48px); font-weight: 800; letter-spacing: -0.025em;
+    margin: 2px 0 8px; line-height: 1.06;
+  }
+  .hero .tagline {
+    font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; color: #fff;
+    margin: 0 0 12px; max-width: 40ch; text-wrap: balance;
+  }
+  .hero .lede { font-size: 15.5px; color: var(--hero-ink-dim); margin: 0 0 22px; max-width: 60ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: #fdf2f2;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chips li::before {
+    content: "\2713";
+    content: "\2713" / "";
+    color: var(--brand-glow); font-weight: 700;
+  }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-dl {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: #fff; color: #1e1315; text-decoration: none;
+    border-radius: 12px; padding: 11px 20px 11px 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-dl:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.34); }
+  .btn-dl svg { width: 24px; height: 24px; display: block; flex: 0 0 auto; }
+  .btn-dl .label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+  .btn-dl .label .sm {
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+    font-weight: 700; color: #6b4e53;
+  }
+  .btn-dl .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #fdf2f2; text-decoration: none; font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.32); border-radius: 12px; padding: 12px 18px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .btn-ghost svg { display: block; flex: 0 0 auto; }
+  .hero .note { font-size: 12.5px; color: var(--hero-ink-dim); margin: 14px 0 0; }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
+    .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-dl, .btn-ghost { justify-content: center; }
+  }
+
+  /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
+  @keyframes hero-rise { from { opacity: 0; translate: 0 22px; } }
+  @keyframes hero-pop { from { opacity: 0; scale: .88; } }
+  html.motion .hero-icon { animation: hero-pop .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > * { animation: hero-rise .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > :nth-child(1) { animation-delay: .06s; }
+  html.motion .hero-inner > div > :nth-child(2) { animation-delay: .14s; }
+  html.motion .hero-inner > div > :nth-child(3) { animation-delay: .22s; }
+  html.motion .hero-inner > div > :nth-child(4) { animation-delay: .3s; }
+  html.motion .hero-inner > div > :nth-child(5) { animation-delay: .38s; }
+  html.motion .hero-inner > div > :nth-child(6) { animation-delay: .46s; }
+
+  /* ---------- Sections ---------- */
+
+  main { padding-bottom: 20px; }
+  section { padding: 46px 0 0; }
+  section > h2 {
+    font-size: clamp(21px, 3.2vw, 27px); font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  section > .sub { font-size: 15.5px; color: var(--ink-dim); margin: 0 0 24px; max-width: 66ch; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent-strong); margin: 0 0 9px; font-weight: 700;
+  }
+
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch;
+  }
+  .flow .node {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  }
+  .flow .node strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .flow .node span { font-size: 14px; color: var(--ink-dim); }
+  .flow .arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint);
+  }
+  .flow .arrow svg { color: var(--accent); }
+  @media (max-width: 760px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { flex-direction: row; padding: 2px 0; }
+    .flow .arrow svg { transform: rotate(90deg); }
+  }
+
+  .protocol {
+    margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 12px; padding: 18px 22px;
+  }
+  .protocol p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 10px; max-width: 72ch; }
+  .protocol p:last-child { margin-bottom: 0; }
+  .protocol pre {
+    margin: 0 0 12px; padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    background: var(--surface-2); font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+    line-height: 1.68;
+  }
+  .protocol .tag-gold { color: var(--gold); font-weight: 700; }
+  .protocol .tag-accent { color: var(--accent-strong); font-weight: 700; }
+  .protocol .tag-dim { color: var(--ink-faint); }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 12px;
+  }
+  .card .ico svg { width: 20px; height: 20px; display: block; }
+  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .card p { font-size: 14.5px; color: var(--ink-dim); margin: 0; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 48px;
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; }
+  td {
+    text-align: left; padding: 12px; border-bottom: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink-dim); vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .faq { display: grid; gap: 10px; }
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px;
+  }
+  details[open] { border-color: var(--line-strong); }
+  summary {
+    cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 600;
+    color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "+";
+    content: "+" / "";
+    flex: 0 0 auto; font-family: var(--font-mono); font-size: 17px;
+    font-weight: 700; color: var(--accent-strong); width: 16px;
+  }
+  details[open] summary::before {
+    content: "\2212";
+    content: "\2212" / "";
+  }
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  details:not([open])::details-content { block-size: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: .25s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+  details p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 16px; max-width: 68ch; }
+
+  .closing {
+    margin-top: 52px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 30px 26px; text-align: center;
+  }
+  .closing h2 { font-size: clamp(20px, 3vw, 25px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .closing p { font-size: 15px; color: var(--ink-dim); margin: 0 auto 20px; max-width: 54ch; }
+  .closing .btn-dl { background: var(--accent); color: #fff; box-shadow: none; }
+  .closing .btn-dl .label .sm { color: rgba(255,255,255,.88); }
+  .closing .btn-dl:hover { background: var(--accent-strong); }
+  :root[data-theme="dark"] .closing .btn-dl { color: #140b0e; }
+  :root[data-theme="dark"] .closing .btn-dl .label .sm { color: rgba(20,11,14,.72); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .closing .btn-dl { color: #140b0e; }
+    :root:not([data-theme="light"]) .closing .btn-dl .label .sm { color: rgba(20,11,14,.72); }
+  }
+  .closing .cta-row { justify-content: center; }
+  .closing .btn-ghost { color: var(--accent-strong); border-color: var(--line-strong); }
+  .closing .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  footer.end {
+    margin-top: 46px; border-top: 1px solid var(--line);
+    padding: 22px 0 60px; font-size: 13.5px; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  footer.end a { color: var(--accent-strong); }
+  footer.end .spacer { flex: 1 1 auto; }
+</style>
+</head>
+<body data-scroll-progress>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="brand">
+        <img src="assets/icon-192.png" alt="" width="26" height="26">
+        Pit-A-Pat Checklist BDO
+      </span>
+      <span class="spacer"></span>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>EN
+        </button>
+        <button type="button" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="15" fill="#E70011"/><rect y="15" width="60" height="15" fill="#F7F7F7"/></svg>ID
+        </button>
+      </div>
+      <button type="button" class="theme-toggle" aria-label="Dark mode / Mode gelap" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="assets/icon-512.png" width="128" height="128" fetchpriority="high"
+           alt="Pit-A-Pat Checklist BDO logo" data-i18n-attr="alt:iconAlt">
+      <div>
+        <h1>Pit-A-Pat Checklist BDO</h1>
+        <p class="tagline" data-i18n="tagline">Universal Black Desert Online crafting checklist for every bdolytics.com recipe.</p>
+        <p class="lede" data-i18n="lede">Search ~990 Alchemy, Cooking, and Processing recipes—or paste any bdolytics.com link—and track your gathering, tiered sub-crafts, and full recipe tree with dynamic Buy/Craft overrides.</p>
+        <ul class="chips">
+          <li data-i18n="chip1">~990 BDO recipes</li>
+          <li data-i18n="chip2">3 synchronized views</li>
+          <li data-i18n="chip3">Self-hosted Docker &amp; open source</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn-dl" href="https://pitapat.blankpoof.my.id" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>
+            <span class="label">
+              <span class="sm" data-i18n="dlSm">Open Web Application</span>
+              <span class="lg">pitapat.blankpoof.my.id</span>
+            </span>
+          </a>
+          <a class="btn-ghost" href="https://github.com/sambanf/pit-a-pat-checklist-bdo">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            <span data-i18n="sourceCta">View on GitHub</span>
+          </a>
+        </div>
+        <p class="note" data-i18n="heroNote">Web Application · No account required · Also self-hostable via Docker &amp; CasaOS (port 3010)</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="views">
+      <p class="eyebrow" data-reveal data-i18n="ebViews">Three synchronized views</p>
+      <h2 data-reveal data-i18n="h2Views">From raw gathering list to final craft</h2>
+      <p class="sub" data-reveal data-i18n="subViews">Complex Black Desert Online recipes like [Party] Harmony Draught - Edania nest dozens of elixirs and reagents. Switch freely between three views that stay in sync as you adjust batches or mark sub-crafts as Buy instead of Craft.</p>
+
+      <div class="protocol" data-reveal="load">
+        <pre><code><span class="tag-gold">RECIPE · [Party] Harmony Draught - Edania · Simple Alchemy</span>
+[1] <span class="tag-accent">Raw Materials</span>   &#8594; <span data-i18n="pv1">Aggregated shopping &amp; gathering list with Done toggles, search, and Hide Done</span>
+[2] <span class="tag-accent">Bottom-Up Steps</span> &#8594; <span data-i18n="pv2">Grouped Tier 1 base crafts &#8594; Final Product, merging duplicate sub-crafts</span>
+[3] <span class="tag-accent">Full Recipe Tree</span>&#8594; <span data-i18n="pv3">Expandable tree, material group pickers (Green vs. Blue), and Buy / Craft overrides</span>
+<span class="tag-dim">STATE · Multi-recipe localStorage persistence · Instant recalculation · Export / Import JSON</span></code></pre>
+        <p data-i18n="protoP">Marking any intermediate elixir as <strong>Buy</strong> in the Full Recipe Tree immediately strips its sub-ingredients from Raw Materials and removes its tier from Bottom-Up Steps—no spreadsheet formulas required.</p>
+      </div>
+    </section>
+
+    <section id="how">
+      <p class="eyebrow" data-reveal data-i18n="ebHow">How it works</p>
+      <h2 data-reveal data-i18n="h2How">Cached bdolytics proxy, client-side recipe engine</h2>
+      <p class="sub" data-reveal data-i18n="subHow">A built-in SvelteKit server route fetches and caches bdolytics.com's public tRPC dataset for 30 minutes with zero browser CORS issues, while all tree expansion, batch math, and progress saving run instantly in your browser.</p>
+
+      <div class="flow">
+        <div class="node" data-reveal><strong data-i18n="n1t">/api/bdolytics Proxy</strong><span data-i18n="n1b">Fetches recipes, material groups &amp; item metadata from bdolytics tRPC and caches for 30 min.</span></div>
+        <div class="arrow" data-reveal="fade" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-4-4M19 15H5l4 4"/></svg>
+          tRPC JSON
+        </div>
+        <div class="node" data-reveal><strong data-i18n="n2t">Recursive Recipe Engine</strong><span data-i18n="n2b">Builds the full tree, resolves material groups, and aggregates raw mats &amp; bottom-up tiers.</span></div>
+        <div class="arrow" data-reveal="fade" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-4-4M19 15H5l4 4"/></svg>
+          Svelte 5 Runes
+        </div>
+        <div class="node" data-reveal><strong data-i18n="n3t">Browser Persistence</strong><span data-i18n="n3b">Saves progress per recipe in localStorage with one-click JSON export &amp; import backups.</span></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <p class="eyebrow" data-reveal data-i18n="ebFeatures">What it does</p>
+      <h2 data-reveal data-i18n="h2Features">Built for heavy lifeskill sessions</h2>
+      <p class="sub" data-reveal data-i18n="subFeatures">Whether you are prepping draughts for node wars or batch-cooking imperial boxes, every ingredient and sub-craft stays organized in one dark-mode workspace.</p>
+
+      <div class="features">
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+          <h3 data-i18n="f1t">All ~990 BDO recipes</h3>
+          <p data-i18n="f1b">Search by item name, filter by lifeskill (Alchemy, Cooking, Processing), or paste any bdolytics.com/en/crafting/... URL to jump straight to that recipe.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <h3 data-i18n="f2t">Raw Materials shopping list</h3>
+          <p data-i18n="f2b">Flattens nested sub-recipes into a single aggregated list of base materials with Done / Not Done toggles, search filtering, Hide Done, and All Done / Clear actions.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg></span>
+          <h3 data-i18n="f3t">Bottom-Up crafting tiers</h3>
+          <p data-i18n="f3b">Orders every craft from Tier 1 base reagents up to the Final Product, merging duplicate sub-crafts and listing the direct ingredients needed for each step.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v6a3 3 0 0 0 3 3h6M18 9v6"/></svg></span>
+          <h3 data-i18n="f4t">Full Tree &amp; Buy / Craft overrides</h3>
+          <p data-i18n="f4b">Inspect the complete recipe hierarchy with optional parent→child cascade checking, material group selectors (e.g. Green vs. Blue elixirs), and per-node Buy / Craft toggles.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+          <h3 data-i18n="f5t">Multi-recipe &amp; JSON backup</h3>
+          <p data-i18n="f5b">Keep separate checklists running for multiple recipes at once in browser localStorage, and export or import a JSON backup whenever you switch devices.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+          <h3 data-i18n="f6t">Docker, CasaOS &amp; Woodpecker CI</h3>
+          <p data-i18n="f6b">Ships with a 2-stage node:24-alpine Dockerfile, CasaOS-ready docker-compose.yml on port 3010, /api/health checks, and an automated Woodpecker CI deploy pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <p class="eyebrow" data-reveal data-i18n="ebStart">Getting started</p>
+      <h2 data-reveal data-i18n="h2Start">Run locally or self-host in minutes</h2>
+      <ol class="steps">
+        <li data-reveal><strong data-i18n="s1t">Clone the repository</strong><span data-i18n="s1b">Pull the source from github.com/sambanf/pit-a-pat-checklist-bdo. No database or API keys are needed.</span></li>
+        <li data-reveal><strong data-i18n="s2t">Start with Docker Compose or Node.js</strong><span data-i18n="s2b">Run docker compose up -d --build to serve on port 3010 (CasaOS &amp; Woodpecker CI ready), or run npm install &amp;&amp; npm run dev for local Vite development on port 5173.</span></li>
+        <li data-reveal><strong data-i18n="s3t">Pick a recipe or paste a bdolytics URL</strong><span data-i18n="s3b">Search across ~990 Alchemy, Cooking, and Processing recipes, set your batch count, and pick your preferred material group substitutes.</span></li>
+        <li data-reveal><strong data-i18n="s4t">Gather, craft, and back up anytime</strong><span data-i18n="s4b">Check off Raw Materials, work through Bottom-Up Steps tier by tier, toggle Buy / Craft overrides on the fly, and export JSON backups whenever you like.</span></li>
+      </ol>
+    </section>
+
+    <section id="specs">
+      <p class="eyebrow" data-reveal data-i18n="ebSpecs">At a glance</p>
+      <h2 data-reveal data-i18n="h2Specs">The details</h2>
+      <div class="table-scroll" data-reveal>
+        <table>
+          <tbody>
+            <tr><td data-i18n="sp0k">Web App</td><td><a href="https://pitapat.blankpoof.my.id" target="_blank" rel="noopener noreferrer">pitapat.blankpoof.my.id</a></td></tr>
+            <tr><td data-i18n="sp1k">Framework</td><td>SvelteKit 2 + Svelte 5 (TypeScript)</td></tr>
+            <tr><td data-i18n="sp2k">Runtime &amp; Adapter</td><td data-i18n="sp2v">Node.js 20+ (2-stage node:24-alpine Docker image) · @sveltejs/adapter-node</td></tr>
+            <tr><td data-i18n="sp3k">Styling &amp; Icons</td><td>Tailwind CSS v4 · lucide-svelte · cdn.questlog.gg/black-desert</td></tr>
+            <tr><td data-i18n="sp4k">Data source</td><td data-i18n="sp4v">bdolytics.com public tRPC API (recipes, material groups, item metadata)</td></tr>
+            <tr><td data-i18n="sp5k">API proxy &amp; cache</td><td data-i18n="sp5v">/api/bdolytics server route with 30-minute in-memory cache + /api/health endpoint</td></tr>
+            <tr><td data-i18n="sp6k">Progress storage</td><td data-i18n="sp6v">Browser localStorage (multi-recipe) + Export / Import JSON backup</td></tr>
+            <tr><td data-i18n="sp7k">Deployment</td><td data-i18n="sp7v">Docker Compose (port 3010), CasaOS metadata, and Woodpecker CI pipeline</td></tr>
+            <tr><td data-i18n="sp8k">Source</td><td><a href="https://github.com/sambanf/pit-a-pat-checklist-bdo">github.com/sambanf/pit-a-pat-checklist-bdo</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <p class="eyebrow" data-reveal data-i18n="ebFaq">Questions</p>
+      <h2 id="faq-heading" data-reveal data-i18n="h2Faq">Frequently asked</h2>
+      <div class="faq">
+        <details data-reveal>
+          <summary data-i18n="q1">Which Black Desert Online recipes are supported?</summary>
+          <p data-i18n="a1">All ~990 crafting recipes available on bdolytics.com across Alchemy, Cooking, and Processing—including deeply nested recipes like [Party] Harmony Draught - Edania. You can search by name, filter by lifeskill, or paste a bdolytics.com crafting URL directly.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q2">How do Buy / Craft overrides work?</summary>
+          <p data-i18n="a2">In the Full Recipe Tree tab, any craftable sub-item can be switched between Craft and Buy. Switching a sub-item to Buy treats it as a leaf item, immediately removing its deeper sub-ingredients from Raw Materials and its intermediate tier from Bottom-Up Steps.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q3">Does it need a database, login, or API keys?</summary>
+          <p data-i18n="a3">No. Everything runs statelessly on the server (just caching bdolytics' public tRPC data for 30 minutes), while all your checklists, batch counts, and overrides stay privately in your browser's localStorage.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q4">Why does it use a built-in /api/bdolytics server proxy?</summary>
+          <p data-i18n="a4">Fetching bdolytics.com directly from a browser triggers CORS blocks. The SvelteKit server route fetches the dataset cleanly, caches it in memory for 30 minutes to keep loads fast and polite, and supports manual refresh with ?refresh=1.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q5">Can I deploy it on CasaOS or with Woodpecker CI?</summary>
+          <p data-i18n="a5">Yes. docker-compose.yml includes x-casaos metadata configured for port 3010, and .woodpecker.yml runs svelte-check, builds the production bundle, restarts the container, and waits for /api/health to report healthy.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q6">Can I transfer my checklists to another PC or browser?</summary>
+          <p data-i18n="a6">Yes. Use the Export button in the top bar to download a dated JSON snapshot of all your active recipe checklists, then import that file on any other browser or device.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="closing" data-reveal="zoom">
+      <h2 data-i18n="closeH">Craft smarter, check off faster</h2>
+      <p data-i18n="closeP">Use Pit-A-Pat Checklist BDO directly in your browser at pitapat.blankpoof.my.id, or self-host it with Docker or Node.js from GitHub.</p>
+      <div class="cta-row">
+        <a class="btn-dl" href="https://pitapat.blankpoof.my.id" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>
+          <span class="label">
+            <span class="sm" data-i18n="dlSm">Open Web Application</span>
+            <span class="lg">pitapat.blankpoof.my.id</span>
+          </span>
+        </a>
+        <a class="btn-ghost" href="https://github.com/sambanf/pit-a-pat-checklist-bdo">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span data-i18n="sourceCta">View on GitHub</span>
+        </a>
+      </div>
+    </div>
+
+    <footer class="end">
+      <span>Pit-A-Pat Checklist BDO</span>
+      <a href="https://pitapat.blankpoof.my.id" target="_blank" rel="noopener noreferrer" data-i18n="fLive">Open Web App</a>
+      <a href="https://github.com/sambanf/pit-a-pat-checklist-bdo" data-i18n="fSource">GitHub</a>
+      <a href="https://github.com/sambanf/pit-a-pat-checklist-bdo/issues" data-i18n="fIssues">Report an issue</a>
+      <span class="spacer"></span>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+    </footer>
+
+  </div>
+</main>
+
+<script src="../assets/lang.js"></script>
+<script>
+var I18N = {
+  en: {
+    _title: 'Pit-A-Pat Checklist BDO — Universal Black Desert Online Crafting Checklist',
+    _meta: 'Pit-A-Pat Checklist BDO is a universal Black Desert Online crafting checklist for all ~990 bdolytics.com recipes. Includes Raw Materials, Bottom-Up Steps, Full Recipe Tree with Buy/Craft overrides, localStorage persistence, and Docker deployment.',
+    iconAlt: 'Pit-A-Pat Checklist BDO logo',
+    tagline: 'Universal Black Desert Online crafting checklist for every bdolytics.com recipe.',
+    lede: 'Search ~990 Alchemy, Cooking, and Processing recipes—or paste any bdolytics.com link—and track your gathering, tiered sub-crafts, and full recipe tree with dynamic Buy/Craft overrides.',
+    chip1: '~990 BDO recipes',
+    chip2: '3 synchronized views',
+    chip3: 'Self-hosted Docker & open source',
+    dlSm: 'Open Web Application',
+    sourceCta: 'View on GitHub',
+    heroNote: 'Web Application · No account required · Also self-hostable via Docker & CasaOS (port 3010)',
+
+    ebViews: 'Three synchronized views',
+    h2Views: 'From raw gathering list to final craft',
+    subViews: 'Complex Black Desert Online recipes like [Party] Harmony Draught - Edania nest dozens of elixirs and reagents. Switch freely between three views that stay in sync as you adjust batches or mark sub-crafts as Buy instead of Craft.',
+    pv1: 'Aggregated shopping & gathering list with Done toggles, search, and Hide Done',
+    pv2: 'Grouped Tier 1 base crafts → Final Product, merging duplicate sub-crafts',
+    pv3: 'Expandable tree, material group pickers (Green vs. Blue), and Buy / Craft overrides',
+    protoP: 'Marking any intermediate elixir as Buy in the Full Recipe Tree immediately strips its sub-ingredients from Raw Materials and removes its tier from Bottom-Up Steps—no spreadsheet formulas required.',
+
+    ebHow: 'How it works',
+    h2How: 'Cached bdolytics proxy, client-side recipe engine',
+    subHow: 'A built-in SvelteKit server route fetches and caches bdolytics.com\'s public tRPC dataset for 30 minutes with zero browser CORS issues, while all tree expansion, batch math, and progress saving run instantly in your browser.',
+    n1t: '/api/bdolytics Proxy',
+    n1b: 'Fetches recipes, material groups & item metadata from bdolytics tRPC and caches for 30 min.',
+    n2t: 'Recursive Recipe Engine',
+    n2b: 'Builds the full tree, resolves material groups, and aggregates raw mats & bottom-up tiers.',
+    n3t: 'Browser Persistence',
+    n3b: 'Saves progress per recipe in localStorage with one-click JSON export & import backups.',
+
+    ebFeatures: 'What it does',
+    h2Features: 'Built for heavy lifeskill sessions',
+    subFeatures: 'Whether you are prepping draughts for node wars or batch-cooking imperial boxes, every ingredient and sub-craft stays organized in one dark-mode workspace.',
+    f1t: 'All ~990 BDO recipes',
+    f1b: 'Search by item name, filter by lifeskill (Alchemy, Cooking, Processing), or paste any bdolytics.com/en/crafting/... URL to jump straight to that recipe.',
+    f2t: 'Raw Materials shopping list',
+    f2b: 'Flattens nested sub-recipes into a single aggregated list of base materials with Done / Not Done toggles, search filtering, Hide Done, and All Done / Clear actions.',
+    f3t: 'Bottom-Up crafting tiers',
+    f3b: 'Orders every craft from Tier 1 base reagents up to the Final Product, merging duplicate sub-crafts and listing the direct ingredients needed for each step.',
+    f4t: 'Full Tree & Buy / Craft overrides',
+    f4b: 'Inspect the complete recipe hierarchy with optional parent→child cascade checking, material group selectors (e.g. Green vs. Blue elixirs), and per-node Buy / Craft toggles.',
+    f5t: 'Multi-recipe & JSON backup',
+    f5b: 'Keep separate checklists running for multiple recipes at once in browser localStorage, and export or import a JSON backup whenever you switch devices.',
+    f6t: 'Docker, CasaOS & Woodpecker CI',
+    f6b: 'Ships with a 2-stage node:24-alpine Dockerfile, CasaOS-ready docker-compose.yml on port 3010, /api/health checks, and an automated Woodpecker CI deploy pipeline.',
+
+    ebStart: 'Getting started',
+    h2Start: 'Run locally or self-host in minutes',
+    s1t: 'Clone the repository',
+    s1b: 'Pull the source from github.com/sambanf/pit-a-pat-checklist-bdo. No database or API keys are needed.',
+    s2t: 'Start with Docker Compose or Node.js',
+    s2b: 'Run docker compose up -d --build to serve on port 3010 (CasaOS & Woodpecker CI ready), or run npm install && npm run dev for local Vite development on port 5173.',
+    s3t: 'Pick a recipe or paste a bdolytics URL',
+    s3b: 'Search across ~990 Alchemy, Cooking, and Processing recipes, set your batch count, and pick your preferred material group substitutes.',
+    s4t: 'Gather, craft, and back up anytime',
+    s4b: 'Check off Raw Materials, work through Bottom-Up Steps tier by tier, toggle Buy / Craft overrides on the fly, and export JSON backups whenever you like.',
+
+    ebSpecs: 'At a glance',
+    h2Specs: 'The details',
+    sp0k: 'Web App',
+    sp1k: 'Framework',
+    sp2k: 'Runtime & Adapter',
+    sp2v: 'Node.js 20+ (2-stage node:24-alpine Docker image) · @sveltejs/adapter-node',
+    sp3k: 'Styling & Icons',
+    sp4k: 'Data source',
+    sp4v: 'bdolytics.com public tRPC API (recipes, material groups, item metadata)',
+    sp5k: 'API proxy & cache',
+    sp5v: '/api/bdolytics server route with 30-minute in-memory cache + /api/health endpoint',
+    sp6k: 'Progress storage',
+    sp6v: 'Browser localStorage (multi-recipe) + Export / Import JSON backup',
+    sp7k: 'Deployment',
+    sp7v: 'Docker Compose (port 3010), CasaOS metadata, and Woodpecker CI pipeline',
+    sp8k: 'Source',
+
+    ebFaq: 'Questions',
+    h2Faq: 'Frequently asked',
+    q1: 'Which Black Desert Online recipes are supported?',
+    a1: 'All ~990 crafting recipes available on bdolytics.com across Alchemy, Cooking, and Processing—including deeply nested recipes like [Party] Harmony Draught - Edania. You can search by name, filter by lifeskill, or paste a bdolytics.com crafting URL directly.',
+    q2: 'How do Buy / Craft overrides work?',
+    a2: 'In the Full Recipe Tree tab, any craftable sub-item can be switched between Craft and Buy. Switching a sub-item to Buy treats it as a leaf item, immediately removing its deeper sub-ingredients from Raw Materials and its intermediate tier from Bottom-Up Steps.',
+    q3: 'Does it need a database, login, or API keys?',
+    a3: 'No. Everything runs statelessly on the server (just caching bdolytics\' public tRPC data for 30 minutes), while all your checklists, batch counts, and overrides stay privately in your browser\'s localStorage.',
+    q4: 'Why does it use a built-in /api/bdolytics server proxy?',
+    a4: 'Fetching bdolytics.com directly from a browser triggers CORS blocks. The SvelteKit server route fetches the dataset cleanly, caches it in memory for 30 minutes to keep loads fast and polite, and supports manual refresh with ?refresh=1.',
+    q5: 'Can I deploy it on CasaOS or with Woodpecker CI?',
+    a5: 'Yes. docker-compose.yml includes x-casaos metadata configured for port 3010, and .woodpecker.yml runs svelte-check, builds the production bundle, restarts the container, and waits for /api/health to report healthy.',
+    q6: 'Can I transfer my checklists to another PC or browser?',
+    a6: 'Yes. Use the Export button in the top bar to download a dated JSON snapshot of all your active recipe checklists, then import that file on any other browser or device.',
+
+    closeH: 'Craft smarter, check off faster',
+    closeP: 'Use Pit-A-Pat Checklist BDO directly in your browser at pitapat.blankpoof.my.id, or self-host it with Docker or Node.js from GitHub.',
+    fLive: 'Open Web App',
+    fSource: 'GitHub',
+    fIssues: 'Report an issue',
+    fBy: 'Made by Samba Nugraha'
+  },
+
+  id: {
+    _title: 'Pit-A-Pat Checklist BDO — Checklist Crafting Universal Black Desert Online',
+    _meta: 'Pit-A-Pat Checklist BDO adalah checklist crafting universal Black Desert Online untuk ~990 resep bdolytics.com. Dilengkapi tampilan Raw Materials, Bottom-Up Steps, Full Recipe Tree dengan override Buy/Craft, penyimpanan localStorage, dan siap Docker.',
+    iconAlt: 'Logo Pit-A-Pat Checklist BDO',
+    tagline: 'Checklist crafting universal Black Desert Online untuk setiap resep bdolytics.com.',
+    lede: 'Cari ~990 resep Alchemy, Cooking, dan Processing—atau tempel tautan bdolytics.com—lalu pantau bahan mentah, tahapan craft bertingkat, dan pohon resep lengkap dengan override Buy/Craft dinamis.',
+    chip1: '~990 resep BDO',
+    chip2: '3 tampilan tersinkron',
+    chip3: 'Self-hosted Docker & sumber terbuka',
+    dlSm: 'Buka Aplikasi Web',
+    sourceCta: 'Lihat di GitHub',
+    heroNote: 'Aplikasi Web · Tanpa akun · Juga bisa di-self-host lewat Docker & CasaOS (port 3010)',
+
+    ebViews: 'Tiga tampilan tersinkron',
+    h2Views: 'Dari daftar bahan mentah hingga hasil akhir',
+    subViews: 'Resep Black Desert Online yang kompleks seperti [Party] Harmony Draught - Edania memiliki puluhan elixir dan bahan antara. Beralih bebas antar tiga tampilan yang selalu sinkron saat Anda mengubah jumlah batch atau menandai sub-craft sebagai Buy.',
+    pv1: 'Daftar belanja & gathering teragregasi dengan tombol Done, pencarian, dan Hide Done',
+    pv2: 'Dikelompokkan dari Tier 1 bahan dasar → Final Product dengan sub-craft duplikat digabung',
+    pv3: 'Pohon resep bisa dibuka-tutup, pemilih grup bahan (Hijau vs. Biru), dan override Buy / Craft',
+    protoP: 'Menandai elixir perantara sebagai Buy di Full Recipe Tree langsung menghapus sub-bahannya dari Raw Materials dan menghilangkan tahapannya di Bottom-Up Steps—tanpa rumus spreadsheet.',
+
+    ebHow: 'Cara kerja',
+    h2How: 'Proxy bdolytics bercache, mesin resep di sisi klien',
+    subHow: 'Rute server SvelteKit bawaan mengambil dan menyimpan cache dataset tRPC publik bdolytics.com selama 30 menit tanpa kendala CORS browser, sementara ekspansi pohon, hitungan batch, dan penyimpanan progres berjalan instan di browser Anda.',
+    n1t: 'Proxy /api/bdolytics',
+    n1b: 'Mengambil resep, grup bahan & metadata item dari tRPC bdolytics dan menyimpannya di cache 30 menit.',
+    n2t: 'Mesin Resep Rekursif',
+    n2b: 'Membangun pohon resep lengkap, menentukan grup bahan, serta menggabungkan bahan mentah & tier craft.',
+    n3t: 'Penyimpanan Browser',
+    n3b: 'Menyimpan progres tiap resep di localStorage dengan cadangan ekspor & impor JSON satu klik.',
+
+    ebFeatures: 'Apa yang bisa dilakukan',
+    h2Features: 'Dibuat untuk sesi lifeskill intensif',
+    subFeatures: 'Baik saat menyiapkan draught untuk node war atau memasak kotak imperial secara massal, setiap bahan dan sub-craft tetap rapi dalam satu ruang kerja mode gelap.',
+    f1t: 'Semua ~990 resep BDO',
+    f1b: 'Cari berdasarkan nama item, saring menurut lifeskill (Alchemy, Cooking, Processing), atau tempel URL bdolytics.com/en/crafting/... untuk langsung membuka resepnya.',
+    f2t: 'Daftar belanja Raw Materials',
+    f2b: 'Meratakan sub-resep bertingkat menjadi satu daftar bahan dasar teragregasi lengkap dengan tombol Done / Not Done, pencarian, Hide Done, serta aksi All Done / Clear.',
+    f3t: 'Tahapan craft Bottom-Up',
+    f3b: 'Mengurutkan setiap proses craft dari bahan dasar Tier 1 hingga Final Product, menggabungkan sub-craft yang sama dan menampilkan bahan langsung tiap langkah.',
+    f4t: 'Full Tree & override Buy / Craft',
+    f4b: 'Telusuri hierarki resep secara lengkap dengan centang berjenjang induk→anak, pemilih grup bahan (mis. elixir Hijau vs. Biru), dan sakelar Buy / Craft per node.',
+    f5t: 'Multi-resep & cadangan JSON',
+    f5b: 'Pantau checklist beberapa resep sekaligus di localStorage browser, serta ekspor atau impor cadangan JSON kapan saja saat berpindah perangkat.',
+    f6t: 'Docker, CasaOS & Woodpecker CI',
+    f6b: 'Dilengkapi Dockerfile node:24-alpine 2 tahap, docker-compose.yml siap CasaOS di port 3010, pengecekan /api/health, dan pipeline deploy Woodpecker CI otomatis.',
+
+    ebStart: 'Mulai',
+    h2Start: 'Jalankan lokal atau self-host dalam hitungan menit',
+    s1t: 'Klon repositori',
+    s1b: 'Ambil kode sumber dari github.com/sambanf/pit-a-pat-checklist-bdo. Tidak perlu database atau API key.',
+    s2t: 'Jalankan dengan Docker Compose atau Node.js',
+    s2b: 'Jalankan docker compose up -d --build untuk berjalan di port 3010 (siap CasaOS & Woodpecker CI), atau jalankan npm install && npm run dev untuk pengembangan lokal di port 5173.',
+    s3t: 'Pilih resep atau tempel URL bdolytics',
+    s3b: 'Cari dari ~990 resep Alchemy, Cooking, dan Processing, atur jumlah batch, lalu pilih pengganti grup bahan yang diinginkan.',
+    s4t: 'Kumpulkan, craft, dan cadangkan kapan saja',
+    s4b: 'Centang Raw Materials, kerjakan Bottom-Up Steps tier demi tier, ubah override Buy / Craft sesuai kebutuhan, dan ekspor cadangan JSON kapan pun Anda mau.',
+
+    ebSpecs: 'Ringkasan',
+    h2Specs: 'Detailnya',
+    sp0k: 'Aplikasi Web',
+    sp1k: 'Framework',
+    sp2k: 'Runtime & Adapter',
+    sp2v: 'Node.js 20+ (image Docker node:24-alpine 2 tahap) · @sveltejs/adapter-node',
+    sp3k: 'Gaya & Ikon',
+    sp4k: 'Sumber data',
+    sp4v: 'API tRPC publik bdolytics.com (resep, grup bahan, metadata item)',
+    sp5k: 'Proxy API & cache',
+    sp5v: 'Rute server /api/bdolytics dengan cache memori 30 menit + endpoint /api/health',
+    sp6k: 'Penyimpanan progres',
+    sp6v: 'localStorage browser (multi-resep) + cadangan Ekspor / Impor JSON',
+    sp7k: 'Deployment',
+    sp7v: 'Docker Compose (port 3010), metadata CasaOS, dan pipeline Woodpecker CI',
+    sp8k: 'Kode sumber',
+
+    ebFaq: 'Pertanyaan',
+    h2Faq: 'Sering ditanyakan',
+    q1: 'Resep Black Desert Online apa saja yang didukung?',
+    a1: 'Semua ~990 resep crafting yang tersedia di bdolytics.com untuk Alchemy, Cooking, dan Processing—termasuk resep bertingkat dalam seperti [Party] Harmony Draught - Edania. Anda dapat mencari lewat nama, menyaring lifeskill, atau menempel URL crafting bdolytics.com langsung.',
+    q2: 'Bagaimana cara kerja override Buy / Craft?',
+    a2: 'Di tab Full Recipe Tree, setiap sub-item yang bisa dibuat dapat diubah antara Craft dan Buy. Mengubah sub-item ke Buy menjadikannya item daun, langsung menghapus bahan turunannya dari Raw Materials dan menghilangkan tier-nya dari Bottom-Up Steps.',
+    q3: 'Apakah perlu database, login, atau API key?',
+    a3: 'Tidak. Server berjalan tanpa state (hanya menyimpan cache data tRPC publik bdolytics selama 30 menit), sementara semua checklist, jumlah batch, dan override Anda tersimpan pribadi di localStorage browser.',
+    q4: 'Mengapa menggunakan proxy server /api/bdolytics bawaan?',
+    a4: 'Mengambil data bdolytics.com langsung dari browser akan terblokir CORS. Rute server SvelteKit mengambil dataset secara bersih, menyimpannya di cache memori selama 30 menit agar cepat dan ringan, serta mendukung muat ulang manual lewat ?refresh=1.',
+    q5: 'Bisakah dipasang di CasaOS atau dengan Woodpecker CI?',
+    a5: 'Bisa. docker-compose.yml menyertakan metadata x-casaos untuk port 3010, dan .woodpecker.yml menjalankan svelte-check, membangun bundle produksi, memulai ulang kontainer, dan menunggu /api/health berstatus healthy.',
+    q6: 'Bisakah saya memindahkan checklist ke PC atau browser lain?',
+    a6: 'Bisa. Gunakan tombol Export di bilah atas untuk mengunduh file JSON berisi semua checklist resep aktif Anda, lalu impor file tersebut di browser atau perangkat lain.',
+
+    closeH: 'Craft lebih rapi, centang lebih cepat',
+    closeP: 'Gunakan Pit-A-Pat Checklist BDO langsung di browser di pitapat.blankpoof.my.id, atau self-host sendiri dengan Docker atau Node.js dari GitHub.',
+    fLive: 'Buka Aplikasi Web',
+    fSource: 'GitHub',
+    fIssues: 'Laporkan masalah',
+    fBy: 'Dibuat oleh Samba Nugraha'
+  }
+};
+SiteLang.init(I18N);
+</script>
+</body>
+</html>
