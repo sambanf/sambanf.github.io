@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tarsier Zero — Minimalist Low-RAM Launcher for Android</title>
+<meta name="description" content="Tarsier Zero is an ultra-lightweight, zero-dependency monochrome Android home launcher built for minimal RAM usage, fast thumb search, and distraction-free focus.">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/tarsizero/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tarsier Zero — Minimalist Low-RAM Launcher for Android">
+<meta property="og:description" content="Zero bloat, zero dependencies, zero internet permission. Ultra-lightweight monochrome Android home launcher for minimal RAM usage from Android 4.4 to Android 14+.">
+<meta property="og:url" content="https://sambanf.github.io/tarsizero/">
+<meta property="og:image" content="https://sambanf.github.io/tarsizero/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/theme.js"></script>
+<script src="../assets/motion.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-2: #f1f1f2;
+    --surface-3: #e4e4e7;
+    --ink: #09090b;
+    --ink-dim: #4a4a52;
+    --ink-faint: #71717a;
+    --line: #e4e4e7;
+    --line-strong: #c4c4cc;
+    --accent: #18181b;
+    --accent-strong: #000000;
+    --accent-soft: #efefef;
+    --brand-deep: #000000;
+    --brand-mid: #1a1a1d;
+    --brand-ink: #0a0a0c;
+    --brand-mist: #f4f4f5;
+    --hero-ink: #ffffff;
+    --hero-ink-dim: #d4d4d8;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --surface: #111113; --surface-2: #1a1a1d; --surface-3: #26262a;
+      --ink: #ffffff; --ink-dim: #b4b4bc; --ink-faint: #888890;
+      --line: #242428; --line-strong: #3a3a42;
+      --accent: #f4f4f5; --accent-strong: #ffffff; --accent-soft: #222226;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000000; --surface: #111113; --surface-2: #1a1a1d; --surface-3: #26262a;
+    --ink: #ffffff; --ink-dim: #b4b4bc; --ink-faint: #888890;
+    --line: #242428; --line-strong: #3a3a42;
+    --accent: #f4f4f5; --accent-strong: #ffffff; --accent-soft: #222226;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--accent-strong); }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--hero-ink);
+  }
+  .topbar .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; background: #fff; }
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .lang-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.24); border-radius: 999px;
+    background: rgba(255,255,255,.08);
+  }
+  .lang-toggle button {
+    display: inline-flex; align-items: center; gap: .4rem;
+    border: 0; background: transparent; color: var(--hero-ink-dim);
+    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
+    padding: .3rem .7rem; border-radius: 999px; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .lang-toggle button:hover { color: #fff; }
+  .lang-toggle button[aria-pressed="true"] { background: #fff; color: #09090b; }
+  .lang-toggle .flag {
+    display: block; width: 20px; height: 10px; border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.15rem; height: 2.15rem; padding: 0;
+    border: 1px solid rgba(255,255,255,.24); border-radius: 999px;
+    background: rgba(255,255,255,.08); color: var(--hero-ink-dim); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+  .theme-toggle svg { display: block; }
+  .theme-toggle .icon-sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, var(--brand-mid) 0%, var(--brand-ink) 52%, var(--brand-deep) 100%);
+    color: var(--hero-ink);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .hero::before {
+    content: ""; position: absolute; pointer-events: none;
+    width: 440px; height: 440px; bottom: -220px; left: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.09), transparent 68%);
+  }
+  .hero::after {
+    content: ""; position: absolute; pointer-events: none;
+    width: 540px; height: 540px; top: -240px; right: -140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.12), transparent 68%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 128px 1fr; gap: 26px;
+    align-items: start; padding: 34px 0 46px;
+  }
+  .hero-icon {
+    width: 128px; height: 128px; border-radius: 28px; display: block;
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6.2vw, 52px); font-weight: 800; letter-spacing: -0.025em;
+    margin: 2px 0 8px; line-height: 1.05;
+  }
+  .hero .tagline {
+    font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; color: #fff;
+    margin: 0 0 12px; max-width: 38ch; text-wrap: balance;
+  }
+  .hero .lede { font-size: 15.5px; color: var(--hero-ink-dim); margin: 0 0 22px; max-width: 60ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: #f4f4f5;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chips li::before {
+    content: "\2713";
+    content: "\2713" / "";
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-play {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: #fff; color: #09090b; text-decoration: none;
+    border-radius: 12px; padding: 11px 20px 11px 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.32);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-play:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.42); }
+  .btn-play svg { width: 26px; height: 26px; display: block; flex: 0 0 auto; }
+  .btn-play .label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+  .btn-play .label .sm {
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+    font-weight: 700; color: #52525b;
+  }
+  .btn-play .label .lg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .btn-play[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.32); border-radius: 12px; padding: 12px 18px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .btn-test {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--brand-mist); color: #09090b; text-decoration: none;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    border-radius: 12px; padding: 14px 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.34);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-test:hover { transform: translateY(-1px); background: #ffffff; box-shadow: 0 12px 28px rgba(0,0,0,.44); }
+  .btn-test svg { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 38px; }
+    .hero-icon { width: 96px; height: 96px; border-radius: 22px; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-play, .btn-ghost, .btn-test { justify-content: center; }
+  }
+
+  /* Entrance: only when motion.js has set html.motion (JS on, reduced motion off) */
+  @keyframes hero-rise { from { opacity: 0; translate: 0 22px; } }
+  @keyframes hero-pop { from { opacity: 0; scale: .88; } }
+  html.motion .hero-icon { animation: hero-pop .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > * { animation: hero-rise .9s cubic-bezier(.16,1,.3,1) both; }
+  html.motion .hero-inner > div > :nth-child(1) { animation-delay: .06s; }
+  html.motion .hero-inner > div > :nth-child(2) { animation-delay: .14s; }
+  html.motion .hero-inner > div > :nth-child(3) { animation-delay: .22s; }
+  html.motion .hero-inner > div > :nth-child(4) { animation-delay: .3s; }
+  html.motion .hero-inner > div > :nth-child(5) { animation-delay: .38s; }
+  html.motion .hero-inner > div > :nth-child(6) { animation-delay: .46s; }
+
+  /* ---------- Sections ---------- */
+
+  main { padding-bottom: 20px; }
+  section { padding: 46px 0 0; }
+  section > h2 {
+    font-size: clamp(21px, 3.2vw, 27px); font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  section > .sub { font-size: 15.5px; color: var(--ink-dim); margin: 0 0 24px; max-width: 66ch; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 9px; font-weight: 700;
+  }
+
+  /* ---------- Closed testing ---------- */
+
+  .test-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-top: 3px solid var(--accent); border-radius: 14px; padding: 24px;
+  }
+  .test-steps { list-style: none; counter-reset: t; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .test-steps li {
+    counter-increment: t; position: relative; padding-left: 48px;
+    font-size: 14.5px; color: var(--ink-dim);
+  }
+  .test-steps li::before {
+    content: counter(t); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .test-steps li::before { color: #09090b; }
+  }
+  :root[data-theme="dark"] .test-steps li::before { color: #09090b; }
+  .test-steps strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+  .test-steps p { margin: 0 0 10px; max-width: 62ch; }
+  .btn-step {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft); color: var(--accent-strong); text-decoration: none;
+    font-size: 14px; font-weight: 700; border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 15px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .btn-step:hover { border-color: var(--accent); }
+  .btn-step svg { width: 16px; height: 16px; display: block; }
+  .test-note {
+    margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 13.5px; color: var(--ink-faint); max-width: 72ch;
+  }
+
+  .promise {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  .promise p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 70ch; }
+  .promise p:last-child { margin-bottom: 0; }
+  .promise .kicker { color: var(--ink); font-weight: 600; font-size: 15.5px; }
+
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .why-grid div {
+    background: var(--surface-2); border-radius: 10px; padding: 16px 18px;
+    font-size: 14px; color: var(--ink-dim);
+  }
+  .why-grid strong { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+  .why-grid span { display: block; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 12px;
+  }
+  .card .ico svg { width: 20px; height: 20px; display: block; }
+  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .card p { font-size: 14.5px; color: var(--ink-dim); margin: 0; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 48px;
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; }
+  td {
+    text-align: left; padding: 12px; border-bottom: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink-dim); vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .faq { display: grid; gap: 10px; }
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px;
+  }
+  details[open] { border-color: var(--line-strong); }
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 0.25s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+  summary {
+    cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 600;
+    color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "+";
+    content: "+" / "";
+    flex: 0 0 auto; font-family: var(--font-mono); font-size: 17px;
+    font-weight: 700; color: var(--accent-strong); width: 16px;
+  }
+  details[open] summary::before {
+    content: "\2212";
+    content: "\2212" / "";
+  }
+  details p { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 16px; max-width: 68ch; }
+
+  .closing {
+    margin-top: 52px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 30px 26px; text-align: center;
+  }
+  .closing h2 { font-size: clamp(20px, 3vw, 25px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .closing p { font-size: 15px; color: var(--ink-dim); margin: 0 auto 20px; max-width: 54ch; }
+  .closing .btn-play { background: var(--accent); color: #fff; box-shadow: none; }
+  .closing .btn-play .label .sm { color: rgba(255,255,255,.8); }
+  .closing .btn-play:hover { background: var(--accent-strong); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .closing .btn-play { color: #09090b; }
+    :root:not([data-theme="light"]) .closing .btn-play .label .sm { color: rgba(9,9,11,.7); }
+    :root:not([data-theme="light"]) .closing .btn-play svg path { fill: #09090b; }
+  }
+  :root[data-theme="dark"] .closing .btn-play { color: #09090b; }
+  :root[data-theme="dark"] .closing .btn-play .label .sm { color: rgba(9,9,11,.7); }
+  :root[data-theme="dark"] .closing .btn-play svg path { fill: #09090b; }
+  .closing .cta-row { justify-content: center; }
+  .closing .btn-ghost { color: var(--accent-strong); border-color: var(--line-strong); }
+  .closing .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  footer.end {
+    margin-top: 46px; border-top: 1px solid var(--line);
+    padding: 22px 0 60px; font-size: 13.5px; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  footer.end a { color: var(--accent-strong); }
+  footer.end .spacer { flex: 1 1 auto; }
+</style>
+</head>
+<body data-scroll-progress>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="brand">
+        <img src="assets/icon-192.png" alt="" width="26" height="26">
+        Tarsier Zero
+      </span>
+      <span class="spacer"></span>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>EN
+        </button>
+        <button type="button" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia">
+          <svg class="flag" viewBox="0 0 60 30" aria-hidden="true" focusable="false"><rect width="60" height="15" fill="#E70011"/><rect y="15" width="60" height="15" fill="#F7F7F7"/></svg>ID
+        </button>
+      </div>
+      <button type="button" class="theme-toggle" aria-label="Dark mode / Mode gelap" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="assets/icon-512.png" width="128" height="128" fetchpriority="high"
+           alt="Tarsier Zero app icon" data-i18n-attr="alt:iconAlt">
+      <div>
+        <h1>Tarsier Zero</h1>
+        <p class="tagline" data-i18n="tagline">Zero bloat, zero noise. Just your apps.</p>
+        <p class="lede" data-i18n="lede">An ultra-lightweight monochrome Android home launcher engineered with zero third-party dependencies for minimal RAM usage, instant thumb search, and distraction-free focus — from Android 4.4 to Android 14+.</p>
+        <ul class="chips">
+          <li data-i18n="chip1">Minimal RAM (512 KB cache)</li>
+          <li data-i18n="chip2">Zero dependencies</li>
+          <li data-i18n="chip3">No internet permission</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn-test" href="#test">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+            <span data-i18n="testCta">Become a tester</span>
+          </a>
+          <a class="btn-play" data-play="id.my.blankpoof.tarsizero" aria-disabled="true">
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+              <path fill="#2196F3" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+              <path fill="#4CAF50" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+              <path fill="#FFC107" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+              <path fill="#F44336" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+            </svg>
+            <span class="label">
+              <span class="sm" data-i18n="playSoon">Coming soon on</span>
+              <span class="lg">Google Play</span>
+            </span>
+          </a>
+          <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="test">
+      <p class="eyebrow" data-reveal data-i18n="ebTest">Early access</p>
+      <h2 data-reveal data-i18n="h2Test">Help test Tarsier Zero before it launches</h2>
+      <p class="sub" data-reveal data-i18n="subTest">Tarsier Zero is in closed testing on Google Play. Join the testers group first; after that the Play Store will let you install it.</p>
+
+      <div class="test-box" data-reveal="load">
+        <ol class="test-steps">
+          <li>
+            <strong data-i18n="t1t">Join the testers group</strong>
+            <p data-i18n="t1b">Open the Google Group and tap "Join group". Use the Google account you use on your phone's Play Store.</p>
+            <a class="btn-step" href="https://groups.google.com/g/blankpoof-internal-testers" target="_blank" rel="noopener">
+              <span data-i18n="t1btn">Join Google Group</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t2t">Become a tester</strong>
+            <p data-i18n="t2b">Open the testing page with the same account and tap "Become a tester".</p>
+            <a class="btn-step" href="https://play.google.com/apps/testing/id.my.blankpoof.tarsizero" target="_blank" rel="noopener">
+              <span data-i18n="t2btn">Open testing page</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+          <li>
+            <strong data-i18n="t3t">Install from Google Play</strong>
+            <p data-i18n="t3b">Install Tarsier Zero from its Play Store page. Please keep it installed for at least 14 days.</p>
+            <a class="btn-step" href="https://play.google.com/store/apps/details?id=id.my.blankpoof.tarsizero" target="_blank" rel="noopener">
+              <span data-i18n="t3btn">Open in Google Play</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+        </ol>
+        <p class="test-note" data-i18n="testNote">Page says the app isn't available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.</p>
+      </div>
+    </section>
+
+    <section id="philosophy">
+      <p class="eyebrow" data-reveal data-i18n="ebPhil">Featherweight by design</p>
+      <h2 data-reveal data-i18n="h2Phil">Built for minimal RAM and calm screens</h2>
+      <p class="sub" data-reveal data-i18n="subPhil">Stock launchers pack news feeds, weather widgets, colorful notification dots, and hundreds of megabytes of background overhead. Tarsier Zero strips the home screen down to what actually matters.</p>
+
+      <div class="promise" data-reveal="load">
+        <p class="kicker" data-i18n="promise1">Pure Android framework Java — zero third-party libraries, zero Jetpack bloat, zero window animations.</p>
+        <p data-i18n="promise2">App icons are rendered on a background thread in crisp monochrome and kept inside a strict 512 KB LruCache that flushes itself the moment you leave home. Flip on Text-Only Mode to drop icon bitmaps completely for the smallest possible footprint.</p>
+        <p data-i18n="promise3">Tarsier Zero declares no internet permission, disables cloud backup, and includes no analytics, ads, or crash reporting. Everything stays strictly on your phone.</p>
+      </div>
+
+      <div class="why-grid">
+        <div data-reveal="load"><strong data-i18n="why1t">Revives older phones</strong><span data-i18n="why1b">Runs all the way back to Android 4.4 KitKat (API 19) while supporting modern Android 14+ role and gesture APIs.</span></div>
+        <div data-reveal="load"><strong data-i18n="why2t">Less screen distraction</strong><span data-i18n="why2b">Monochrome icons or pure text remove the candy-colored visual pull that makes you open apps on autopilot.</span></div>
+        <div data-reveal="load"><strong data-i18n="why3t">Strictly offline</strong><span data-i18n="why3b">No INTERNET permission in the manifest, no accounts, and no telemetry — enforced by Android itself.</span></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <p class="eyebrow" data-reveal data-i18n="ebFeatures">Everything you need, nothing extra</p>
+      <h2 data-reveal data-i18n="h2Features">Fast, quiet, and reachable with one thumb</h2>
+      <p class="sub" data-reveal data-i18n="subFeatures">Designed around a single clean list: live clock on top, alphabetical apps in the middle, instant search at the bottom.</p>
+
+      <div class="features">
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <h3 data-i18n="f1t">Thumb-reach search &amp; quick launch</h3>
+          <p data-i18n="f1b">The search bar sits at the bottom of the screen. Filter as you type and hit Enter or Search on your keyboard to open the top match immediately.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>
+          <h3 data-i18n="f2t">Swipe into full-screen search</h3>
+          <p data-i18n="f2b">Drag down from the clock or top of the list — or drag up from the bottom search bar — to hide the header and jump straight into focused search with the keyboard ready.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></span>
+          <h3 data-i18n="f3t">Pin favorites to the top</h3>
+          <p data-i18n="f3b">Long-press any app to pin it above the alphabetical list with a subtle PIN marker, open Android App Info, or uninstall it right away.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>
+          <h3 data-i18n="f4t">Monochrome icons or Text-Only</h3>
+          <p data-i18n="f4b">Every app icon is automatically desaturated to grayscale for a calm, unified list — or toggle Text-Only Mode to hide icons and free the icon cache completely.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity=".2"/></svg></span>
+          <h3 data-i18n="f5t">OLED Black, Light &amp; System themes</h3>
+          <p data-i18n="f5b">Switch between pure #000000 dark mode, crisp #FFFFFF light mode, or follow your Android system theme — including matching status and navigation bars.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+          <h3 data-i18n="f6t">512 KB memory-capped cache</h3>
+          <p data-i18n="f6b">Built for low-RAM devices: icon bitmaps are capped at 512 KB and automatically cleared when the launcher moves to the background.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+          <h3 data-i18n="f7t">Clean clock &amp; instant menu</h3>
+          <p data-i18n="f7b">Your time and date follow your device's locale and 12/24-hour format. Tap MENU — or long-press the clock — to reach every setting in one small dialog.</p>
+        </div>
+        <div class="card" data-reveal="load">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
+          <h3 data-i18n="f8t">Auto-syncs installed apps</h3>
+          <p data-i18n="f8b">Listens for Android package broadcasts so newly installed, updated, or removed apps appear and disappear automatically without restarts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <p class="eyebrow" data-reveal data-i18n="ebStart">Getting started</p>
+      <h2 data-reveal data-i18n="h2Start">A calmer home screen in seconds</h2>
+      <ol class="steps">
+        <li data-reveal><strong data-i18n="s1t">Set Tarsier Zero as your default home app</strong><span data-i18n="s1b">Open Tarsier Zero and accept the Default Home prompt (or open MENU &rarr; Default Home App Settings anytime).</span></li>
+        <li data-reveal><strong data-i18n="s2t">Pin your daily essentials</strong><span data-i18n="s2b">Long-press the apps you open most and choose Pin to Top so they always sit right at the top of the list.</span></li>
+        <li data-reveal><strong data-i18n="s3t">Pick your theme and icon style</strong><span data-i18n="s3b">Tap MENU (or long-press the clock) to switch between System, Dark, or Light themes and toggle Text-Only Mode.</span></li>
+        <li data-reveal><strong data-i18n="s4t">Swipe to search, tap to launch</strong><span data-i18n="s4b">Drag down from the clock or up from the bottom bar for full-screen search, type a few letters, and press Enter to launch.</span></li>
+      </ol>
+    </section>
+
+    <section id="specs">
+      <p class="eyebrow" data-reveal data-i18n="ebSpecs">At a glance</p>
+      <h2 data-reveal data-i18n="h2Specs">The details</h2>
+      <div class="table-scroll" data-reveal>
+        <table>
+          <tbody>
+            <tr><td data-i18n="sp1k">Platform</td><td data-i18n="sp1v">Android 4.4 KitKat (API 19) to Android 14+ (API 34), via Google Play</td></tr>
+            <tr><td data-i18n="sp2k">Package</td><td>id.my.blankpoof.tarsizero</td></tr>
+            <tr><td data-i18n="sp3k">Architecture</td><td data-i18n="sp3v">Pure Android framework Java, zero external dependencies, R8 minified and resource-shrunk</td></tr>
+            <tr><td data-i18n="sp4k">Memory cap</td><td data-i18n="sp4v">512 KB icon LruCache (evicted when backgrounded); 0 KB in Text-Only Mode</td></tr>
+            <tr><td data-i18n="sp5k">Internet</td><td data-i18n="sp5v">None &mdash; no INTERNET permission declared in the manifest</td></tr>
+            <tr><td data-i18n="sp6k">Permissions</td><td data-i18n="sp6v">QUERY_ALL_PACKAGES (to list your installed apps) and REQUEST_DELETE_PACKAGES (to open Android's uninstall dialog)</td></tr>
+            <tr><td data-i18n="sp7k">Local storage</td><td data-i18n="sp7v">Pinned app keys, theme mode, and text-only toggle in private SharedPreferences; Android Auto Backup disabled</td></tr>
+            <tr><td data-i18n="sp8k">Themes</td><td data-i18n="sp8v">System, Dark (#000000 pure black), and Light (#FFFFFF crisp white)</td></tr>
+            <tr><td data-i18n="sp9k">Ads and analytics</td><td data-i18n="sp9v">None, and no crash reporting</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <p class="eyebrow" data-reveal data-i18n="ebFaq">Questions</p>
+      <h2 id="faq-heading" data-reveal data-i18n="h2Faq">Frequently asked</h2>
+      <div class="faq">
+        <details data-reveal>
+          <summary data-i18n="q1">Why is Tarsier Zero so light on RAM?</summary>
+          <p data-i18n="a1">It uses zero third-party libraries — no Jetpack, no Compose, no widgets, and no background services. Icons are rendered asynchronously into a 512 KB cache that clears itself when you switch away, and Text-Only Mode skips icon bitmaps altogether.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q2">Why does Tarsier Zero request QUERY_ALL_PACKAGES?</summary>
+          <p data-i18n="a2">Starting with Android 11, a home screen launcher must declare QUERY_ALL_PACKAGES to see and launch the apps installed on your device. Because Tarsier Zero has no internet permission, your app list never leaves your phone.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q3">Can I switch back to my previous launcher anytime?</summary>
+          <p data-i18n="a3">Yes. Tap MENU &rarr; Default Home App Settings (or open Android Settings &rarr; Apps &rarr; Default apps &rarr; Home app) and pick your previous launcher at any time.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q4">How do I open full-screen search quickly?</summary>
+          <p data-i18n="a4">Drag down on the clock header (or at the top edge of the app list), or drag up on the bottom search bar (or at the bottom edge of the app list). Tap ESC or press Back to return to the normal view.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q5">Will it work on my older Android phone?</summary>
+          <p data-i18n="a5">Yes. Tarsier Zero supports Android 4.4 KitKat (API 19) and newer, making it ideal for reviving older phones, secondary devices, or low-RAM Android Go hardware.</p>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="q6">Does Tarsier Zero collect any data or show ads?</summary>
+          <p data-i18n="a6">No. It has no INTERNET permission, no analytics, no ads, and no cloud backup. Your pinned apps and display preferences live exclusively in private storage on your device.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="closing" data-reveal="zoom">
+      <h2 data-i18n="closeH">Take back your home screen</h2>
+      <p data-i18n="closeP">Tarsier Zero gives your Android phone a fast, quiet, monochrome home screen with near-zero memory overhead — no ads, no tracking.</p>
+      <div class="cta-row">
+        <a class="btn-play" data-play="id.my.blankpoof.tarsizero" aria-disabled="true">
+          <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+            <path fill="#fff" opacity=".95" d="M43.5 26.2C36.6 33.5 32.7 44.8 32.7 59.4v393.2c0 14.6 3.9 25.9 10.8 33.2l219.7-259.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 26.2 263.2 226l91.2-91.2L96.9 8.2C77-2.5 57.4 12.3 43.5 26.2z"/>
+            <path fill="#fff" opacity=".66" d="M354.4 134.8 263.2 226l91.2 91.2 96.8-56.4c19.4-11.3 19.4-39.5 0-50.8z"/>
+            <path fill="#fff" opacity=".8" d="M43.5 485.8c13.9 13.9 33.5 28.7 53.4 18l257.5-150.1-91.2-91.2z"/>
+          </svg>
+          <span class="label">
+            <span class="sm" data-i18n="playSoon">Coming soon on</span>
+            <span class="lg">Google Play</span>
+          </span>
+        </a>
+        <a class="btn-ghost" href="privacy/" data-i18n="privacyCta">Read the privacy policy</a>
+      </div>
+    </div>
+
+    <footer class="end">
+      <span>Tarsier Zero</span>
+      <a href="privacy/" data-i18n="fPrivacy">Privacy policy</a>
+      <span class="spacer"></span>
+      <a href="https://sambanf.github.io/" data-i18n="fBy">Made by Samba Nugraha</a>
+    </footer>
+
+  </div>
+</main>
+
+<script src="../assets/lang.js"></script>
+<script>
+var I18N = {
+  en: {
+    _title: 'Tarsier Zero — Minimalist Low-RAM Launcher for Android',
+    _meta: 'Tarsier Zero is an ultra-lightweight, zero-dependency monochrome Android home launcher built for minimal RAM usage, fast thumb search, and distraction-free focus.',
+    iconAlt: 'Tarsier Zero app icon',
+    tagline: 'Zero bloat, zero noise. Just your apps.',
+    lede: 'An ultra-lightweight monochrome Android home launcher engineered with zero third-party dependencies for minimal RAM usage, instant thumb search, and distraction-free focus — from Android 4.4 to Android 14+.',
+    chip1: 'Minimal RAM (512 KB cache)',
+    chip2: 'Zero dependencies',
+    chip3: 'No internet permission',
+    playSm: 'Get it on',
+    playSoon: 'Coming soon on',
+    privacyCta: 'Read the privacy policy',
+
+    ebTest: 'Early access',
+    h2Test: 'Help test Tarsier Zero before it launches',
+    subTest: 'Tarsier Zero is in closed testing on Google Play. Join the testers group first; after that the Play Store will let you install it.',
+    testCta: 'Become a tester',
+    t1t: 'Join the testers group',
+    t1b: 'Open the Google Group and tap "Join group". Use the Google account you use on your phone\'s Play Store.',
+    t1btn: 'Join Google Group',
+    t2t: 'Become a tester',
+    t2b: 'Open the testing page with the same account and tap "Become a tester".',
+    t2btn: 'Open testing page',
+    t3t: 'Install from Google Play',
+    t3b: 'Install Tarsier Zero from its Play Store page. Please keep it installed for at least 14 days.',
+    t3btn: 'Open in Google Play',
+    testNote: 'Page says the app isn\'t available? Make sure you joined the group with the same Google account, then wait a few minutes and try again. Joining the group shares only your email address with the group owner.',
+
+    ebPhil: 'Featherweight by design',
+    h2Phil: 'Built for minimal RAM and calm screens',
+    subPhil: 'Stock launchers pack news feeds, weather widgets, colorful notification dots, and hundreds of megabytes of background overhead. Tarsier Zero strips the home screen down to what actually matters.',
+    promise1: 'Pure Android framework Java — zero third-party libraries, zero Jetpack bloat, zero window animations.',
+    promise2: 'App icons are rendered on a background thread in crisp monochrome and kept inside a strict 512 KB LruCache that flushes itself the moment you leave home. Flip on Text-Only Mode to drop icon bitmaps completely for the smallest possible footprint.',
+    promise3: 'Tarsier Zero declares no internet permission, disables cloud backup, and includes no analytics, ads, or crash reporting. Everything stays strictly on your phone.',
+    why1t: 'Revives older phones',
+    why1b: 'Runs all the way back to Android 4.4 KitKat (API 19) while supporting modern Android 14+ role and gesture APIs.',
+    why2t: 'Less screen distraction',
+    why2b: 'Monochrome icons or pure text remove the candy-colored visual pull that makes you open apps on autopilot.',
+    why3t: 'Strictly offline',
+    why3b: 'No INTERNET permission in the manifest, no accounts, and no telemetry — enforced by Android itself.',
+
+    ebFeatures: 'Everything you need, nothing extra',
+    h2Features: 'Fast, quiet, and reachable with one thumb',
+    subFeatures: 'Designed around a single clean list: live clock on top, alphabetical apps in the middle, instant search at the bottom.',
+    f1t: 'Thumb-reach search & quick launch',
+    f1b: 'The search bar sits at the bottom of the screen. Filter as you type and hit Enter or Search on your keyboard to open the top match immediately.',
+    f2t: 'Swipe into full-screen search',
+    f2b: 'Drag down from the clock or top of the list — or drag up from the bottom search bar — to hide the header and jump straight into focused search with the keyboard ready.',
+    f3t: 'Pin favorites to the top',
+    f3b: 'Long-press any app to pin it above the alphabetical list with a subtle PIN marker, open Android App Info, or uninstall it right away.',
+    f4t: 'Monochrome icons or Text-Only',
+    f4b: 'Every app icon is automatically desaturated to grayscale for a calm, unified list — or toggle Text-Only Mode to hide icons and free the icon cache completely.',
+    f5t: 'OLED Black, Light & System themes',
+    f5b: 'Switch between pure #000000 dark mode, crisp #FFFFFF light mode, or follow your Android system theme — including matching status and navigation bars.',
+    f6t: '512 KB memory-capped cache',
+    f6b: 'Built for low-RAM devices: icon bitmaps are capped at 512 KB and automatically cleared when the launcher moves to the background.',
+    f7t: 'Clean clock & instant menu',
+    f7b: "Your time and date follow your device's locale and 12/24-hour format. Tap MENU — or long-press the clock — to reach every setting in one small dialog.",
+    f8t: 'Auto-syncs installed apps',
+    f8b: 'Listens for Android package broadcasts so newly installed, updated, or removed apps appear and disappear automatically without restarts.',
+
+    ebStart: 'Getting started',
+    h2Start: 'A calmer home screen in seconds',
+    s1t: 'Set Tarsier Zero as your default home app',
+    s1b: 'Open Tarsier Zero and accept the Default Home prompt (or open MENU → Default Home App Settings anytime).',
+    s2t: 'Pin your daily essentials',
+    s2b: 'Long-press the apps you open most and choose Pin to Top so they always sit right at the top of the list.',
+    s3t: 'Pick your theme and icon style',
+    s3b: 'Tap MENU (or long-press the clock) to switch between System, Dark, or Light themes and toggle Text-Only Mode.',
+    s4t: 'Swipe to search, tap to launch',
+    s4b: 'Drag down from the clock or up from the bottom bar for full-screen search, type a few letters, and press Enter to launch.',
+
+    ebSpecs: 'At a glance',
+    h2Specs: 'The details',
+    sp1k: 'Platform',
+    sp1v: 'Android 4.4 KitKat (API 19) to Android 14+ (API 34), via Google Play',
+    sp2k: 'Package',
+    sp3k: 'Architecture',
+    sp3v: 'Pure Android framework Java, zero external dependencies, R8 minified and resource-shrunk',
+    sp4k: 'Memory cap',
+    sp4v: '512 KB icon LruCache (evicted when backgrounded); 0 KB in Text-Only Mode',
+    sp5k: 'Internet',
+    sp5v: 'None — no INTERNET permission declared in the manifest',
+    sp6k: 'Permissions',
+    sp6v: "QUERY_ALL_PACKAGES (to list your installed apps) and REQUEST_DELETE_PACKAGES (to open Android's uninstall dialog)",
+    sp7k: 'Local storage',
+    sp7v: 'Pinned app keys, theme mode, and text-only toggle in private SharedPreferences; Android Auto Backup disabled',
+    sp8k: 'Themes',
+    sp8v: 'System, Dark (#000000 pure black), and Light (#FFFFFF crisp white)',
+    sp9k: 'Ads and analytics',
+    sp9v: 'None, and no crash reporting',
+
+    ebFaq: 'Questions',
+    h2Faq: 'Frequently asked',
+    q1: 'Why is Tarsier Zero so light on RAM?',
+    a1: 'It uses zero third-party libraries — no Jetpack, no Compose, no widgets, and no background services. Icons are rendered asynchronously into a 512 KB cache that clears itself when you switch away, and Text-Only Mode skips icon bitmaps altogether.',
+    q2: 'Why does Tarsier Zero request QUERY_ALL_PACKAGES?',
+    a2: 'Starting with Android 11, a home screen launcher must declare QUERY_ALL_PACKAGES to see and launch the apps installed on your device. Because Tarsier Zero has no internet permission, your app list never leaves your phone.',
+    q3: 'Can I switch back to my previous launcher anytime?',
+    a3: 'Yes. Tap MENU → Default Home App Settings (or open Android Settings → Apps → Default apps → Home app) and pick your previous launcher at any time.',
+    q4: 'How do I open full-screen search quickly?',
+    a4: 'Drag down on the clock header (or at the top edge of the app list), or drag up on the bottom search bar (or at the bottom edge of the app list). Tap ESC or press Back to return to the normal view.',
+    q5: 'Will it work on my older Android phone?',
+    a5: 'Yes. Tarsier Zero supports Android 4.4 KitKat (API 19) and newer, making it ideal for reviving older phones, secondary devices, or low-RAM Android Go hardware.',
+    q6: 'Does Tarsier Zero collect any data or show ads?',
+    a6: 'No. It has no INTERNET permission, no analytics, no ads, and no cloud backup. Your pinned apps and display preferences live exclusively in private storage on your device.',
+
+    closeH: 'Take back your home screen',
+    closeP: 'Tarsier Zero gives your Android phone a fast, quiet, monochrome home screen with near-zero memory overhead — no ads, no tracking.',
+    fPrivacy: 'Privacy policy',
+    fBy: 'Made by Samba Nugraha'
+  },
+  id: {
+    _title: 'Tarsier Zero — Launcher Android Minimalis Hemat RAM',
+    _meta: 'Tarsier Zero adalah launcher Android monokrom super ringan tanpa pustaka pihak ketiga, dirancang untuk penggunaan RAM seminimal mungkin, pencarian cepat dengan ibu jari, dan layar bebas distraksi.',
+    iconAlt: 'Ikon aplikasi Tarsier Zero',
+    tagline: 'Tanpa bloat, tanpa bising. Hanya aplikasi Anda.',
+    lede: 'Launcher layar utama Android monokrom super ringan yang dibangun tanpa pustaka pihak ketiga untuk pemakaian RAM seminimal mungkin, pencarian cepat dengan ibu jari, dan fokus tanpa distraksi — dari Android 4.4 hingga Android 14+.',
+    chip1: 'RAM minimal (cache 512 KB)',
+    chip2: 'Tanpa dependensi',
+    chip3: 'Tanpa izin internet',
+    playSm: 'Dapatkan di',
+    playSoon: 'Segera hadir di',
+    privacyCta: 'Baca kebijakan privasi',
+
+    ebTest: 'Akses awal',
+    h2Test: 'Bantu uji Tarsier Zero sebelum rilis',
+    subTest: 'Tarsier Zero sedang dalam pengujian tertutup di Google Play. Gabung ke grup penguji terlebih dulu; setelah itu Play Store akan mengizinkan Anda memasangnya.',
+    testCta: 'Jadi penguji',
+    t1t: 'Gabung ke grup penguji',
+    t1b: 'Buka Google Group lalu ketuk "Gabung ke grup". Gunakan akun Google yang sama dengan Play Store di HP Anda.',
+    t1btn: 'Gabung Google Group',
+    t2t: 'Daftar sebagai penguji',
+    t2b: 'Buka halaman pengujian dengan akun yang sama lalu ketuk "Jadilah penguji".',
+    t2btn: 'Buka halaman pengujian',
+    t3t: 'Pasang dari Google Play',
+    t3b: 'Pasang Tarsier Zero dari halaman Play Store-nya. Mohon tetap terpasang minimal 14 hari.',
+    t3btn: 'Buka di Google Play',
+    testNote: 'Halaman menyebut aplikasi belum tersedia? Pastikan Anda bergabung ke grup dengan akun Google yang sama, tunggu beberapa menit, lalu coba lagi. Bergabung ke grup hanya membagikan alamat email Anda ke pemilik grup.',
+
+    ebPhil: 'Ringan sejak arsitektur',
+    h2Phil: 'Dirancang untuk RAM minimal dan layar yang tenang',
+    subPhil: 'Launcher bawaan sering dipenuhi umpan berita, widget cuaca, titik notifikasi warna-warni, dan ratusan megabyte beban latar belakang. Tarsier Zero memangkas layar utama hingga menyisakan yang benar-benar penting.',
+    promise1: 'Java murni dengan framework Android bawaan — tanpa pustaka pihak ketiga, tanpa beban Jetpack, tanpa animasi jendela.',
+    promise2: 'Ikon aplikasi dirender di latar belakang dalam monokrom yang tajam dan dibatasi di LruCache 512 KB yang otomatis dikosongkan begitu Anda berpindah aplikasi. Aktifkan Mode Teks Saja untuk meniadakan bitmap ikon sepenuhnya.',
+    promise3: 'Tarsier Zero tidak meminta izin internet, menonaktifkan pencadangan cloud, serta bebas analitik, iklan, dan laporan galat. Semuanya tetap di HP Anda.',
+    why1t: 'Menghidupkan kembali HP lama',
+    why1b: 'Berjalan sejak Android 4.4 KitKat (API 19) sekaligus mendukung API peran home dan gestur Android 14+.',
+    why2t: 'Lebih sedikit distraksi layar',
+    why2b: 'Ikon monokrom atau teks murni menghilangkan daya tarik warna mencolok yang memicu membuka aplikasi tanpa sadar.',
+    why3t: 'Sepenuhnya offline',
+    why3b: 'Tanpa izin INTERNET di manifes, tanpa akun, dan tanpa telemetri — ditegakkan langsung oleh sistem Android.',
+
+    ebFeatures: 'Semua yang perlu, tanpa tambahan berlebih',
+    h2Features: 'Cepat, tenang, dan mudah dijangkau satu ibu jari',
+    subFeatures: 'Disusun dalam satu daftar bersih: jam aktif di atas, daftar aplikasi alfabetis di tengah, pencarian instan di bawah.',
+    f1t: 'Pencarian bawah & buka cepat',
+    f1b: 'Bilah pencarian berada di bawah layar agar mudah dijangkau ibu jari. Daftar menyaring saat Anda mengetik, dan tekan Enter atau Cari untuk langsung membuka hasil teratas.',
+    f2t: 'Usap ke pencarian layar penuh',
+    f2b: 'Tarik turun dari jam atau ujung atas daftar — atau tarik naik dari bilah pencarian bawah — untuk menyembunyikan header dan langsung mengetik.',
+    f3t: 'Sematkan favorit di paling atas',
+    f3b: 'Tekan lama aplikasi mana saja untuk menyematkannya di atas daftar alfabetis dengan penanda PIN, membuka Info Aplikasi Android, atau mencopotnya.',
+    f4t: 'Ikon monokrom atau Mode Teks Saja',
+    f4b: 'Setiap ikon aplikasi otomatis diubah ke abu-abu agar tampilan seragam dan tenang — atau aktifkan Mode Teks Saja untuk menyembunyikan ikon dan mengosongkan cache.',
+    f5t: 'Tema Hitam OLED, Terang & Sistem',
+    f5b: 'Pilih mode gelap hitam murni #000000, mode terang putih #FFFFFF, atau ikuti tema sistem Android — lengkap dengan bilah status dan navigasi yang serasi.',
+    f6t: 'Cache dibatasi 512 KB',
+    f6b: 'Dirancang khusus perangkat RAM kecil: bitmap ikon dibatasi maksimal 512 KB dan otomatis dibersihkan saat launcher tidak terlihat.',
+    f7t: 'Jam bersih & menu ringkas',
+    f7b: 'Jam dan tanggal mengikuti format lokal serta 12/24 jam perangkat Anda. Ketuk MENU — atau tekan lama jam — untuk mengakses semua pengaturan di satu dialog.',
+    f8t: 'Otomatis sinkron daftar aplikasi',
+    f8b: 'Mendengarkan pembaruan paket Android sehingga aplikasi yang baru dipasang, diperbarui, atau dihapus langsung muncul atau hilang tanpa perlu memuat ulang.',
+
+    ebStart: 'Mulai',
+    h2Start: 'Layar utama lebih tenang dalam hitungan detik',
+    s1t: 'Jadikan Tarsier Zero sebagai aplikasi layar utama default',
+    s1b: 'Buka Tarsier Zero lalu terima permintaan Layar Utama Default (atau buka MENU → Pengaturan Aplikasi Layar Utama kapan saja).',
+    s2t: 'Sematkan aplikasi harian Anda',
+    s2b: 'Tekan lama aplikasi yang paling sering dibuka lalu pilih Sematkan ke Atas agar selalu berada di posisi teratas.',
+    s3t: 'Pilih tema dan tampilan ikon',
+    s3b: 'Ketuk MENU (atau tekan lama jam) untuk mengganti tema Sistem, Gelap, atau Terang serta mengaktifkan Mode Teks Saja.',
+    s4t: 'Usap untuk mencari, ketuk untuk membuka',
+    s4b: 'Tarik turun dari jam atau tarik naik dari bilah bawah untuk pencarian layar penuh, ketik beberapa huruf, lalu tekan Enter.',
+
+    ebSpecs: 'Ringkasan',
+    h2Specs: 'Detailnya',
+    sp1k: 'Platform',
+    sp1v: 'Android 4.4 KitKat (API 19) hingga Android 14+ (API 34), lewat Google Play',
+    sp2k: 'Paket',
+    sp3k: 'Arsitektur',
+    sp3v: 'Java framework Android murni, tanpa dependensi eksternal, diperkecil dengan R8 dan penyusutan resource',
+    sp4k: 'Batas memori',
+    sp4v: 'LruCache ikon 512 KB (otomatis dikosongkan di latar belakang); 0 KB di Mode Teks Saja',
+    sp5k: 'Internet',
+    sp5v: 'Tidak ada — izin INTERNET tidak diminta di manifes',
+    sp6k: 'Izin',
+    sp6v: 'QUERY_ALL_PACKAGES (untuk menampilkan daftar aplikasi terpasang) dan REQUEST_DELETE_PACKAGES (untuk membuka dialog copot pemasangan Android)',
+    sp7k: 'Penyimpanan lokal',
+    sp7v: 'Daftar aplikasi disematkan, pilihan tema, dan mode teks saja di SharedPreferences privat; Auto Backup Android dinonaktifkan',
+    sp8k: 'Tema',
+    sp8v: 'Sistem, Gelap (hitam murni #000000), dan Terang (putih #FFFFFF)',
+    sp9k: 'Iklan dan analitik',
+    sp9v: 'Tidak ada, begitu pula laporan galat',
+
+    ebFaq: 'Pertanyaan',
+    h2Faq: 'Sering ditanyakan',
+    q1: 'Mengapa Tarsier Zero sangat hemat RAM?',
+    a1: 'Aplikasi ini tidak memakai pustaka pihak ketiga sama sekali — tanpa Jetpack, tanpa Compose, tanpa widget, dan tanpa layanan latar belakang. Ikon dirender asinkron ke cache 512 KB yang otomatis dibersihkan saat Anda berpindah aplikasi, dan Mode Teks Saja meniadakan bitmap ikon sepenuhnya.',
+    q2: 'Mengapa Tarsier Zero meminta izin QUERY_ALL_PACKAGES?',
+    a2: 'Mulai Android 11, aplikasi launcher wajib mendeklarasikan QUERY_ALL_PACKAGES agar dapat melihat dan membuka aplikasi yang terpasang di perangkat Anda. Karena Tarsier Zero tidak memiliki izin internet, daftar aplikasi Anda tidak pernah keluar dari HP.',
+    q3: 'Bisakah saya kembali ke launcher sebelumnya kapan saja?',
+    a3: 'Bisa. Ketuk MENU → Pengaturan Aplikasi Layar Utama (atau buka Setelan Android → Aplikasi → Aplikasi default → Aplikasi layar utama) dan pilih launcher sebelumnya kapan saja.',
+    q4: 'Bagaimana cara cepat membuka pencarian layar penuh?',
+    a4: 'Tarik turun dari area jam (atau ujung atas daftar aplikasi), atau tarik naik dari bilah pencarian bawah (atau ujung bawah daftar aplikasi). Ketuk ESC atau tekan Kembali untuk kembali ke tampilan normal.',
+    q5: 'Apakah cocok untuk HP Android lama?',
+    a5: 'Ya. Tarsier Zero mendukung Android 4.4 KitKat (API 19) ke atas, sangat pas untuk menghidupkan kembali HP lama, perangkat cadangan, atau HP Android Go dengan RAM terbatas.',
+    q6: 'Apakah Tarsier Zero mengumpulkan data atau menampilkan iklan?',
+    a6: 'Tidak. Aplikasi tidak memiliki izin INTERNET, tanpa analitik, tanpa iklan, dan tanpa cadangan cloud. Aplikasi yang disematkan dan pengaturan tampilan hanya tersimpan di penyimpanan privat perangkat Anda.',
+
+    closeH: 'Kembalikan kendali layar utama Anda',
+    closeP: 'Tarsier Zero menghadirkan layar utama monokrom yang cepat dan tenang dengan pemakaian memori nyaris nol — tanpa iklan, tanpa pelacakan.',
+    fPrivacy: 'Kebijakan privasi',
+    fBy: 'Dibuat oleh Samba Nugraha'
+  }
+};
+SiteLang.init(I18N);
+</script>
+<script src="../assets/play-status.js"></script>
+</body>
+</html>
