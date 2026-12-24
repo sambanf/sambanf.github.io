@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PopUp Hamster — Privacy Policy</title>
+<link rel="icon" href="../assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="canonical" href="https://sambanf.github.io/popuphamster/privacy/">
+<script src="../../assets/theme.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbf8f5;
+    --surface: #ffffff;
+    --surface-2: #f5ede6;
+    --surface-3: #ebded3;
+    --ink: #231810;
+    --ink-dim: #5d493b;
+    --ink-faint: #846f60;
+    --line: #e6d7ca;
+    --line-strong: #cfb8a5;
+    --accent: #c65d12;
+    --accent-strong: #9c460a;
+    --accent-soft: #fff0e4;
+    --ok: #1b5e20;
+    --ok-soft: #e8f5e9;
+    --font-sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16110e; --surface: #211914; --surface-2: #2b211a; --surface-3: #372a22;
+      --ink: #fbf4ee; --ink-dim: #cab7a8; --ink-faint: #968172;
+      --line: #362920; --line-strong: #4e3c30;
+      --accent: #f49b56; --accent-strong: #ffb87e; --accent-soft: #332013;
+      --ok: #81c784; --ok-soft: #182b1b;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #16110e; --surface: #211914; --surface-2: #2b211a; --surface-3: #372a22;
+    --ink: #fbf4ee; --ink-dim: #cab7a8; --ink-faint: #968172;
+    --line: #362920; --line-strong: #4e3c30;
+    --accent: #f49b56; --accent-strong: #ffb87e; --accent-soft: #332013;
+    --ok: #81c784; --ok-soft: #182b1b;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 22px 90px; }
+
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 22px; }
+  header.hero .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 10px;
+  }
+  header.hero h1 {
+    font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.015em;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  header.hero p { color: var(--ink-dim); margin: 0; max-width: 64ch; font-size: 15px; }
+  header.hero p.dates {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); margin-top: 14px;
+  }
+
+  header.hero .backlink {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
+    text-decoration: none; margin: 0 0 12px;
+  }
+  header.hero .backlink:hover { color: var(--accent-strong); }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--ok-soft); border: 1px solid var(--line);
+    border-left: 3px solid var(--ok);
+    border-radius: 8px; padding: 14px 16px; margin: 0 0 34px;
+  }
+  .callout .mark { color: var(--ok); font-size: 14px; line-height: 1.6; }
+  .callout p { margin: 0; font-size: 14px; color: var(--ink); max-width: 68ch; }
+
+  section { margin-bottom: 34px; }
+  section > h2 {
+    font-size: 13px; font-family: var(--font-mono); font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  section p { font-size: 15px; color: var(--ink-dim); margin: 0 0 12px; max-width: 72ch; }
+  section p strong { color: var(--ink); }
+  section ul { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+  section li { font-size: 15px; color: var(--ink-dim); margin-bottom: 8px; }
+  section li strong { color: var(--ink); }
+
+  code {
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--surface-2); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .table-scroll { overflow-x: auto; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--ink-dim); vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-faint); font-weight: 700;
+  }
+  td:first-child { color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+
+  footer.end {
+    margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-faint);
+  }
+  footer.end a { color: var(--accent-strong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <a class="backlink" href="../">&larr; PopUp Hamster</a>
+    <p class="eyebrow">Privacy Policy</p>
+    <h1>PopUp Hamster Privacy Policy</h1>
+    <p>PopUp Hamster is a lightweight, offline Android utility for identifying apps behind sudden
+      pop-up ads. Your foreground usage history, installed app list, and install sources never leave
+      your device.</p>
+    <p class="dates">Effective 24 December 2026 &nbsp;&middot;&nbsp; Last updated 24 December 2026</p>
+  </header>
+
+  <div class="callout">
+    <span class="mark" aria-hidden="true">&#9679;</span>
+    <p><strong>The short version.</strong> PopUp Hamster collects nothing, transmits nothing over
+      the internet, and contains no analytics, advertising, or tracking. It has no user accounts,
+      no servers, and does not declare Android's internet permission.</p>
+  </div>
+
+  <section>
+    <h2>Who This Policy Covers</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>App</td><td>PopUp Hamster</td></tr>
+        <tr><td>Package</td><td>id.my.blankpoof.popuphamster</td></tr>
+        <tr><td>Developer</td><td>Samba Nugraha</td></tr>
+      </table>
+    </div>
+    <p>This policy covers the PopUp Hamster Android application distributed through Google Play. It
+      does not cover any other app or service.</p>
+  </section>
+
+  <section>
+    <h2>What We Collect</h2>
+    <p><strong>Nothing.</strong> PopUp Hamster has no servers, no accounts, and no sign-in. We
+      &mdash; the developer &mdash; receive no app usage history, no list of installed packages,
+      no install sources, no crash reports, and no device identifiers. There is no data for us to
+      sell, share, or lose, because none of it ever reaches us.</p>
+    <p>The app does not declare the <code>INTERNET</code> permission in its Android manifest.
+      Android enforces this at the operating-system level: an app without that permission cannot
+      open a network connection, so there is no route by which your data could be uploaded, whether
+      intentionally or by accident.</p>
+  </section>
+
+  <section>
+    <h2>What Stays on Your Device</h2>
+    <p>PopUp Hamster reads recent foreground events and installed package metadata transiently in
+      memory when you open the app; it does not save your usage history or app list to disk. It
+      stores only three small UI preferences in private <code>SharedPreferences</code>
+      (<code>popup_hamster_prefs</code>) on your device:</p>
+    <ul>
+      <li><strong>Quick Access notification toggle</strong> &mdash; whether you enabled the optional
+        persistent notification shortcut.</li>
+      <li><strong>Show system apps toggle</strong> &mdash; whether system apps are included in the
+        app lists.</li>
+      <li><strong>Installed list sort mode</strong> &mdash; whether the Recently Installed tab is
+        sorted by first install date or last update time.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Permissions and Why They Exist</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Permission</th><th>What it is used for</th></tr>
+        <tr>
+          <td>PACKAGE_USAGE_STATS</td>
+          <td>Reads Android's <code>UsageStatsManager</code> foreground events
+            (<code>ACTIVITY_RESUMED</code> / <code>MOVE_TO_FOREGROUND</code>) over the last 24 hours
+            so PopUp Hamster can show which app jumped to the foreground when a pop-up ad appeared.
+            Processed strictly on-device in memory.</td>
+        </tr>
+        <tr>
+          <td>HIDE_OVERLAY_WINDOWS</td>
+          <td>Calls <code>window.setHideOverlayWindows(true)</code> on Android 12+ so third-party
+            adware overlay windows are automatically hidden while PopUp Hamster is open.</td>
+        </tr>
+        <tr>
+          <td>QUERY_ALL_PACKAGES</td>
+          <td>Detects all installed applications &mdash; including adware that hides its launcher
+            icon &mdash; and reads each app's install source and install/update timestamps via
+            <code>PackageManager</code>. Processed strictly on-device in memory.</td>
+        </tr>
+        <tr>
+          <td>POST_NOTIFICATIONS</td>
+          <td>Requested on Android 13+ only if you choose to enable the optional Quick Access
+            persistent notification from the app's menu.</td>
+        </tr>
+        <tr>
+          <td>RECEIVE_BOOT_COMPLETED</td>
+          <td>Restores the optional Quick Access notification after a device reboot, only if you
+            previously enabled it.</td>
+        </tr>
+      </table>
+    </div>
+    <p>PopUp Hamster asks for no internet, no overlay (<code>SYSTEM_ALERT_WINDOW</code>), no
+      location, no camera, no microphone, no contacts, and no storage permission.</p>
+  </section>
+
+  <section>
+    <h2>Third Parties</h2>
+    <p>PopUp Hamster includes no advertising networks, no analytics providers, and no
+      crash-reporting SDKs. It uses only standard AndroidX and Material Components libraries.</p>
+    <p>Google Play handles distribution, and Google collects its own installation and device
+      statistics as part of running the store. That is covered by Google's privacy policy, not by
+      this one, and we see only anonymous aggregate figures in the Play Console.</p>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>PopUp Hamster is a general-purpose Android utility and is not directed at children. It
+      collects no information from anyone, of any age, and shows no advertising.</p>
+  </section>
+
+  <section>
+    <h2>Your Data and Your Rights</h2>
+    <p>Because PopUp Hamster collects no data on any server, there is no account to close and no
+      remote record to request, correct, or erase. You can revoke Usage Access anytime in Android
+      Settings, clear app data in Android's app settings, or uninstall the app to remove all local
+      preferences completely.</p>
+  </section>
+
+  <section>
+    <h2>Changes to This Policy</h2>
+    <p>If a future version of PopUp Hamster adds a feature that transmits data anywhere, this policy
+      will be updated to describe exactly what is sent and why, and the change will be published
+      here before that version is released. The date at the top of this page shows when it was last
+      revised.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy, or about how PopUp Hamster handles your data, can be sent
+      through the developer contact on the app's
+      <a href="https://play.google.com/store/apps/details?id=id.my.blankpoof.popuphamster">Google Play listing</a>.</p>
+  </section>
+
+  <footer class="end">
+    <a href="../">PopUp Hamster</a> &nbsp;&middot;&nbsp; Privacy Policy &nbsp;&middot;&nbsp; 24 December 2026
+  </footer>
+</div>
+</body>
+</html>
